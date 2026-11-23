@@ -1,0 +1,6 @@
+.worktrees/
+.env
+models/
+__pycache__/
+*.pyc
+/llama.cpp/
