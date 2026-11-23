@@ -10,6 +10,7 @@ from bench import run
 
 HERE = Path(__file__).resolve().parent
 FAKE = HERE / "fake_llama_bench.py"
+FAKE_TIME = HERE / "fake_time.py"
 SHA = "0" * 64
 
 
@@ -46,7 +47,7 @@ class RunTests(unittest.TestCase):
         self.lock = self.tmp / "bench.lock"
         self.env = make_env()
         for p in (
-            mock.patch.object(run, "TIME_CMD", []),
+            mock.patch.object(run, "time_prefix", lambda report: []),
             mock.patch.object(run, "collect_env", lambda path: self.env),
         ):
             p.start()
@@ -89,6 +90,19 @@ class RunTests(unittest.TestCase):
         envs = list(self.out.glob("env-*.json"))
         self.assertEqual(len(envs), 1)
         self.assertEqual(json.loads(envs[0].read_text())["llamacpp"]["commit"], "abc1234")
+
+    def test_peak_rss_from_time_report(self):
+        with mock.patch.object(run, "time_prefix", lambda r: [str(FAKE_TIME), "-v", "-o", str(r)]):
+            self.assertEqual(self.invoke(["ok1"]), 0)
+        rows = self.rows()
+        self.assertEqual({r["peak_rss_mb"] for r in rows}, {"2560.0"})
+
+    def test_error_tail_excludes_time_report(self):
+        with mock.patch.object(run, "time_prefix", lambda r: [str(FAKE_TIME), "-v", "-o", str(r)]):
+            self.assertEqual(self.invoke(["boom"]), 1)
+        tail = self.rows()[0]["error_tail"]
+        self.assertIn("erro simulado", tail)
+        self.assertNotIn("Maximum resident", tail)
 
     def test_aborts_when_swap_active(self):
         self.env = make_env(swap=True)

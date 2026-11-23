@@ -7,6 +7,7 @@ import fcntl
 import json
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +18,12 @@ from bench.merge import RUN_COLUMNS, annotate_rows, append_results, parse_peak_r
 TIME_CMD = ["/usr/bin/time", "-v"]
 DEFAULT_LOCK = "/tmp/gerador-bench.lock"
 ERROR_TAIL_LINES = 20
+
+
+def time_prefix(report_path: Path) -> list[str]:
+    """Prefixo do wrapper de tempo; o relatório vai para um arquivo próprio (-o),
+    para não se misturar ao stderr do llama-bench."""
+    return [*TIME_CMD, "-o", str(report_path)]
 
 
 def _utc_now() -> datetime:
@@ -81,15 +88,21 @@ def _run_model(spec, args, grid, env, run_id) -> tuple[bool, list[dict]]:
 
     if not model_path.is_file():
         return False, error_row(f"arquivo do modelo ausente: {model_path}")
-    cmd = [*TIME_CMD, *build_command(args.llama_bench, model_path, grid.params)]
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-    except OSError as e:
-        return False, error_row(f"falha ao executar {cmd[0]}: {e}")
+    with tempfile.TemporaryDirectory(prefix="bench-time-") as tmpdir:
+        report = Path(tmpdir) / "time.txt"
+        cmd = [*time_prefix(report), *build_command(args.llama_bench, model_path, grid.params)]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+        except OSError as e:
+            return False, error_row(f"falha ao executar {cmd[0]}: {e}")
+        try:
+            report_text = report.read_text()
+        except OSError:
+            report_text = ""
     if proc.returncode != 0:
         return False, error_row(_tail(proc.stderr) or f"exit code {proc.returncode}")
     meta["status"] = "ok"
-    peak = parse_peak_rss_mb(proc.stderr)
+    peak = parse_peak_rss_mb(report_text)
     meta["peak_rss_mb"] = "" if peak is None else str(peak)
     return True, annotate_rows(proc.stdout, meta)
 
