@@ -4,3 +4,5 @@ models/
 __pycache__/
 *.pyc
 /llama.cpp/
+.claude/worktrees/
+.claude/settings.local.json
