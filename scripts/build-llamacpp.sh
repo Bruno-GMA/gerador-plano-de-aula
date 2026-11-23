@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Compila o llama.cpp nativamente (aarch64) no commit fixado em versions.env.
 # Rodar como usuário normal, após setup-vps.sh:  bash scripts/build-llamacpp.sh
-# Obs.: se a build gerar bibliotecas compartilhadas, os binários copiados as
-# encontram via RUNPATH da árvore de build; por isso /opt/llama.cpp/src/build
-# deve ser mantido.
+# Build estática (-DBUILD_SHARED_LIBS=OFF) e diretório de build por SHA: os binários
+# copiados para /opt/llama.cpp/<sha>/bin não dependem da árvore de build.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,7 +13,8 @@ source "$HERE/versions.env"
 ROOT=/opt/llama.cpp
 SRC="$ROOT/src"
 OUT="$ROOT/$LLAMACPP_REF"
-CMAKE_FLAGS=(-DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release)
+BUILD_DIR="$SRC/build-$LLAMACPP_REF"
+CMAKE_FLAGS=(-DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF)
 
 if [[ ! -w "$ROOT" ]]; then
   echo "erro: $ROOT não é gravável por $USER; rode setup-vps.sh antes" >&2
@@ -31,12 +31,12 @@ if [[ "$(git -C "$SRC" rev-parse HEAD)" != "$LLAMACPP_REF" ]]; then
   exit 1
 fi
 
-cmake -S "$SRC" -B "$SRC/build" "${CMAKE_FLAGS[@]}"
-cmake --build "$SRC/build" -j 2 --target llama-bench llama-server llama-cli
+cmake -S "$SRC" -B "$BUILD_DIR" "${CMAKE_FLAGS[@]}"
+cmake --build "$BUILD_DIR" -j 2 --target llama-bench llama-server llama-cli
 
 mkdir -p "$OUT/bin" "$OUT/help"
 for b in llama-bench llama-server llama-cli; do
-  cp -f "$SRC/build/bin/$b" "$OUT/bin/$b"
+  cp -f "$BUILD_DIR/bin/$b" "$OUT/bin/$b"
 done
 
 DESCRIBE="$(git -C "$SRC" describe --always --tags)"
@@ -61,9 +61,21 @@ PY
 
 ln -sfn "$OUT" "$ROOT/current"
 
+# Binários copiados não podem depender da árvore de build.
+if ldd "$OUT/bin/llama-bench" 2>&1 | grep -qF "$SRC"; then
+  echo "erro: llama-bench referencia bibliotecas em $SRC (build não estática)" >&2
+  exit 1
+fi
+
 # --help pode sair em stdout ou stderr e retornar código != 0: capturar ambos.
-"$OUT/bin/llama-bench" --help >"$OUT/help/llama-bench.txt" 2>&1 || true
-"$OUT/bin/llama-server" --help >"$OUT/help/llama-server.txt" 2>&1 || true
+# Código de saída != 0 é tolerado; falhas de carregamento são pegas pela checagem do conteúdo.
+for b in llama-bench llama-server; do
+  "$OUT/bin/$b" --help >"$OUT/help/$b.txt" 2>&1 || true
+  if [[ ! -s "$OUT/help/$b.txt" ]] || ! grep -qF -- ' -m' "$OUT/help/$b.txt"; then
+    echo "erro: --help de $b vazio ou sem a flag -m (veja $OUT/help/$b.txt)" >&2
+    exit 1
+  fi
+done
 
 echo "build ok: $OUT"
 cat "$OUT/build-info.json"

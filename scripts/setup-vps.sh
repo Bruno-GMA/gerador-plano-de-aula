@@ -29,6 +29,7 @@ if awk '$1 !~ /^#/ && $3 == "swap" { found = 1 } END { exit !found }' /etc/fstab
 else
   echo "nenhuma linha de swap ativa no /etc/fstab"
 fi
+# Destrutivo e intencional (plano, passo 2): apaga o /swapfile para o swap não voltar.
 if [[ -e /swapfile ]]; then
   rm -f /swapfile
   echo "/swapfile removido"
