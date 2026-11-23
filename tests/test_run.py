@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from bench import run
+from bench.download import ChecksumError
 
 HERE = Path(__file__).resolve().parent
 FAKE = HERE / "fake_llama_bench.py"
@@ -147,9 +148,49 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(rows), 4)
         self.assertEqual({r["model_id"] for r in rows}, {"ok2"})
 
-    def test_without_skip_download_exits_2(self):
-        (self.tmp / "grid.toml").write_text(grid_toml(["ok1"]))
-        self.assertEqual(run.main(self.argv()), 2)
+    def test_download_path_called_without_skip_flag(self):
+        (self.tmp / "grid.toml").write_text(grid_toml(["ok1", "ok2"]))
+
+        def fake_ensure(spec, models_dir):
+            p = Path(models_dir) / spec.hf_file
+            p.write_text("x")
+            return p
+
+        with mock.patch.object(run, "ensure_model", side_effect=fake_ensure) as m:
+            self.assertEqual(run.main(self.argv()), 0)
+        self.assertEqual([c.args[0].id for c in m.call_args_list], ["ok1", "ok2"])
+        self.assertEqual(m.call_args_list[0].args[1], self.models)
+        self.assertEqual(len(self.rows()), 8)
+
+    def test_skip_download_does_not_call_ensure_model(self):
+        with mock.patch.object(run, "ensure_model") as m:
+            self.assertEqual(self.invoke(["ok1"]), 0)
+        m.assert_not_called()
+
+    def test_checksum_error_becomes_error_row_and_continues(self):
+        (self.tmp / "grid.toml").write_text(grid_toml(["bad", "ok2"]))
+
+        def fake_ensure(spec, models_dir):
+            if spec.id == "bad":
+                raise ChecksumError("sha256 incorreto para bad.gguf")
+            p = Path(models_dir) / spec.hf_file
+            p.write_text("x")
+            return p
+
+        with mock.patch.object(run, "ensure_model", side_effect=fake_ensure):
+            self.assertEqual(run.main(self.argv()), 1)
+        rows = self.rows()
+        errs = [r for r in rows if r["status"] == "error"]
+        self.assertEqual(len(errs), 1)
+        self.assertEqual(errs[0]["model_id"], "bad")
+        self.assertIn("sha256 incorreto", errs[0]["error_tail"])
+        self.assertEqual(sum(r["status"] == "ok" for r in rows), 4)
+
+    def test_network_error_becomes_error_row(self):
+        (self.tmp / "grid.toml").write_text(grid_toml(["net"]))
+        with mock.patch.object(run, "ensure_model", side_effect=OSError("sem rede")):
+            self.assertEqual(run.main(self.argv()), 1)
+        self.assertIn("sem rede", self.rows()[0]["error_tail"])
 
 
 if __name__ == "__main__":

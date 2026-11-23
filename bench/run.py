@@ -11,6 +11,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench.download import ChecksumError, ensure_model
 from bench.envinfo import collect_env
 from bench.grid import GridError, build_command, load_grid
 from bench.merge import RUN_COLUMNS, annotate_rows, append_results, parse_peak_rss_mb
@@ -86,6 +87,11 @@ def _run_model(spec, args, grid, env, run_id) -> tuple[bool, list[dict]]:
         row["error_tail"] = tail
         return [row]
 
+    if not args.skip_download:
+        try:
+            ensure_model(spec, args.models_dir)
+        except (ChecksumError, OSError) as e:  # URLError é subclasse de OSError
+            return False, error_row(f"falha no download: {e}")
     if not model_path.is_file():
         return False, error_row(f"arquivo do modelo ausente: {model_path}")
     with tempfile.TemporaryDirectory(prefix="bench-time-") as tmpdir:
@@ -109,10 +115,6 @@ def _run_model(spec, args, grid, env, run_id) -> tuple[bool, list[dict]]:
 
 def main(argv: list[str]) -> int:
     args = _parse_args(argv)
-
-    if not args.skip_download:
-        print("download de modelos ainda não implementado; use --skip-download", file=sys.stderr)
-        return 2
 
     try:
         grid = load_grid(args.grid)
