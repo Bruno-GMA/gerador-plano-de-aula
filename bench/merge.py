@@ -2,7 +2,9 @@
 
 import csv
 import io
+import os
 import re
+import tempfile
 from pathlib import Path
 
 RUN_COLUMNS = (
@@ -70,8 +72,18 @@ def append_results(rows: list[dict], path: Path) -> None:
             csv.DictWriter(f, fieldnames=columns, restval="").writerows(rows)
         return
 
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=new_columns, restval="")
-        writer.writeheader()
-        writer.writerows(existing)
-        writer.writerows(rows)
+    # Reescrita atômica: temp no mesmo diretório + os.replace.
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=new_columns, restval="")
+            writer.writeheader()
+            writer.writerows(existing)
+            writer.writerows(rows)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except FileNotFoundError:
+            pass
+        raise

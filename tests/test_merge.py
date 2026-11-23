@@ -2,6 +2,7 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from bench.merge import RUN_COLUMNS, annotate_rows, append_results, parse_peak_rss_mb
 
@@ -70,6 +71,19 @@ class MergeTest(unittest.TestCase):
             self.assertEqual(out[4]["error_tail"], "boom")
             self.assertEqual(out[4]["avg_ts"], "")
             self.assertEqual(out[0]["build_commit"], "abc1234")
+
+    def test_union_rewrite_is_atomic_on_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "out.csv"
+            append_results(annotate_rows(BENCH, {"model_id": "m1"}), p)
+            before = p.read_bytes()
+            with mock.patch.object(
+                csv.DictWriter, "writerows", side_effect=OSError("disk full")
+            ):
+                with self.assertRaises(OSError):
+                    append_results([{"model_id": "m2", "error_tail": "x"}], p)
+            self.assertEqual(p.read_bytes(), before)
+            self.assertEqual([x.name for x in Path(d).iterdir()], ["out.csv"])
 
     def test_append_empty_noop(self):
         with tempfile.TemporaryDirectory() as d:
