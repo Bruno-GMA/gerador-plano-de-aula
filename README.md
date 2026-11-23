@@ -35,3 +35,38 @@ scp $VPS_USER@$VPS_HOST:/opt/llama.cpp/$SHA/help/'*.txt' docs/llamacpp-help/$SHA
 
 Resultado: binários em `/opt/llama.cpp/<commit>/bin/`, symlink `/opt/llama.cpp/current`
 e `build-info.json` ao lado, lido por `bench/envinfo.py`. `swapon --show` deve ficar vazio.
+
+## Reproduzir o benchmark
+
+Requer `.env` (copie `.env.example` e preencha `VPS_HOST`/`VPS_USER`) e a VPS já preparada
+(seção anterior). O swap precisa estar desligado: o runner aborta se estiver ativo
+(`--allow-swap` só para depuração).
+
+```
+# 1. no seu computador: sincronizar o código para /srv/gerador/app/
+scripts/sync-code.sh
+
+# 2. na VPS: fumaça com o menor modelo (esperado: 4 linhas status=ok, peak_rss_mb preenchido)
+ssh $VPS_USER@$VPS_HOST
+cd /srv/gerador/app
+python3 -m bench.run --grid bench/grid.toml --models-dir /srv/gerador/models \
+  --llama-bench /opt/llama.cpp/current/bin/llama-bench \
+  --build-info /opt/llama.cpp/current/build-info.json \
+  --out-dir /srv/gerador/results --only qwen3.5-2b-q4_0
+
+# 3. grade completa em dois horários (horário de Brasília), ex.: madrugada e meio da tarde,
+#    cada um dentro de tmux (mesmo comando, sem --only)
+tmux new -s bench
+python3 -m bench.run --grid bench/grid.toml --models-dir /srv/gerador/models \
+  --llama-bench /opt/llama.cpp/current/bin/llama-bench \
+  --build-info /opt/llama.cpp/current/build-info.json \
+  --out-dir /srv/gerador/results
+
+# 4. no seu computador: trazer os resultados (backup local em results/)
+scripts/pull-results.sh
+
+# 5. copiar docs/benchmark/TEMPLATE-resultados.md para docs/benchmark/AAAA-MM-DD-resultados.md
+#    e preencher só com números medidos
+```
+
+Saída: `bench-<run_id>.csv` e `env-<run_id>.json` em `/srv/gerador/results`.
