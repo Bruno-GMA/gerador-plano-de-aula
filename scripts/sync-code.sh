@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Envia bench/ e scripts/ para /srv/gerador/app/ na VPS.
+# Envia bench/, scripts/ e deploy/ para /srv/gerador/app/ na VPS.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,5 +13,5 @@ set +a
 : "${VPS_USER:?erro: VPS_USER vazio em .env}"
 
 rsync -av --exclude '__pycache__' \
-  "$REPO/bench" "$REPO/scripts" \
+  "$REPO/bench" "$REPO/scripts" "$REPO/deploy" \
   "$VPS_USER@$VPS_HOST:/srv/gerador/app/"

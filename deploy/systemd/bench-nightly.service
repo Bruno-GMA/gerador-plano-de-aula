@@ -1,0 +1,17 @@
+[Unit]
+Description=Benchmark do gerador de planos (carga util agendada, ver docs/ops/keepalive.md)
+After=network-online.target
+
+[Service]
+Type=oneshot
+# __BENCH_USER__ e substituido por scripts/setup-vps.sh ($SUDO_USER).
+User=__BENCH_USER__
+WorkingDirectory=/srv/gerador/app
+# Mesmo lock padrao do runner (/tmp/gerador-bench.lock): execucoes manuais disputam o mesmo lock.
+# Nao usar PrivateTmp=, senao o /tmp deixa de ser compartilhado.
+ExecStart=/usr/bin/python3 -m bench.run --grid bench/grid.toml --models-dir /srv/gerador/models --llama-bench /opt/llama.cpp/current/bin/llama-bench --build-info /opt/llama.cpp/current/build-info.json --out-dir /srv/gerador/results --lock-file /tmp/gerador-bench.lock --skip-download
+# Exit 3 = lock ocupado (outra execucao em andamento): nao e falha da unidade.
+# Exit 1 (algum modelo falhou) e exit 2 (swap ativo) continuam marcando a unidade como failed.
+SuccessExitStatus=3
+TimeoutStartSec=6h
+# Sem Nice=: o uso de CPU deve ser medido de forma honesta.

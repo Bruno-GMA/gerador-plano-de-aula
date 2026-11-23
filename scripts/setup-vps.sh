@@ -15,7 +15,7 @@ fi
 echo "== Pacotes =="
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y build-essential cmake git curl time python3 rsync
+apt-get install -y build-essential cmake git curl time python3 rsync tmux
 
 echo "== Swap: desativando (benchmarks não podem usar swap) =="
 swapoff -a
@@ -38,6 +38,18 @@ fi
 echo "== Diretórios =="
 mkdir -p /opt/llama.cpp /srv/gerador/models /srv/gerador/results /srv/gerador/app
 chown "$SUDO_USER": /opt/llama.cpp /srv/gerador /srv/gerador/models /srv/gerador/results /srv/gerador/app
+
+echo "== Timer noturno do benchmark (carga util, docs/ops/keepalive.md) =="
+UNIT_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/deploy/systemd"
+if [[ -f "$UNIT_SRC/bench-nightly.service" && -f "$UNIT_SRC/bench-nightly.timer" ]]; then
+  sed "s/__BENCH_USER__/$SUDO_USER/" "$UNIT_SRC/bench-nightly.service" > /etc/systemd/system/bench-nightly.service
+  cp "$UNIT_SRC/bench-nightly.timer" /etc/systemd/system/bench-nightly.timer
+  systemctl daemon-reload
+  systemctl enable --now bench-nightly.timer
+  systemctl list-timers bench-nightly.timer --no-pager || true
+else
+  echo "aviso: $UNIT_SRC nao encontrado (rode scripts/sync-code.sh); timer NAO instalado" >&2
+fi
 
 echo "== Python tomllib =="
 python3 -c 'import tomllib' || { echo "erro: python3 >= 3.11 necessário (tomllib)" >&2; exit 1; }
