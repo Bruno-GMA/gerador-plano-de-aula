@@ -6,3 +6,4 @@ __pycache__/
 /llama.cpp/
 .claude/worktrees/
 .claude/settings.local.json
+.superpowers/
