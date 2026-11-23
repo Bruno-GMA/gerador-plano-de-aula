@@ -45,8 +45,9 @@ if [[ -f "$UNIT_SRC/bench-nightly.service" && -f "$UNIT_SRC/bench-nightly.timer"
   sed "s/__BENCH_USER__/$SUDO_USER/" "$UNIT_SRC/bench-nightly.service" > /etc/systemd/system/bench-nightly.service
   cp "$UNIT_SRC/bench-nightly.timer" /etc/systemd/system/bench-nightly.timer
   systemctl daemon-reload
-  systemctl enable --now bench-nightly.timer
-  systemctl list-timers bench-nightly.timer --no-pager || true
+  echo "unidades instaladas, timer NAO habilitado."
+  echo "Habilite so depois de build-llamacpp.sh e da primeira execucao manual completa (baixa/verifica os modelos):"
+  echo "  sudo systemctl enable --now bench-nightly.timer"
 else
   echo "aviso: $UNIT_SRC nao encontrado (rode scripts/sync-code.sh); timer NAO instalado" >&2
 fi

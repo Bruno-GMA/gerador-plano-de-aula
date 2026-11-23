@@ -1,6 +1,9 @@
 [Unit]
 Description=Benchmark do gerador de planos (carga util agendada, ver docs/ops/keepalive.md)
 After=network-online.target
+# Disparo prematuro (sem llama.cpp ou modelos) e ignorado sem rodar, sem arquivos e sem falha.
+ConditionPathExists=/opt/llama.cpp/current/bin/llama-bench
+ConditionDirectoryNotEmpty=/srv/gerador/models
 
 [Service]
 Type=oneshot

@@ -10,7 +10,12 @@ https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm
 `deploy/systemd/bench-nightly.timer` dispara `bench-nightly.service` às 03:00 e 15:00
 (America/Sao_Paulo), rodando a grade completa do próprio benchmark (`bench.run`, com
 `--skip-download`). Gera dados de variância entre horários (§8) e uso real de CPU e memória.
-Não há script de "queimar CPU". O `setup-vps.sh` instala e habilita o timer (usuário = `$SUDO_USER`).
+Não há script de "queimar CPU". O `setup-vps.sh` instala as unidades (usuário = `$SUDO_USER`) mas **não habilita** o timer: habilite
+com `sudo systemctl enable --now bench-nightly.timer` só depois do `build-llamacpp.sh` e da primeira
+execução manual completa. O service tem `ConditionPathExists`/`ConditionDirectoryNotEmpty` como
+proteção: sem llama-bench ou modelos, o disparo é ignorado sem rodar.
+
+Na análise, filtrar linhas com `status=error` dos CSVs.
 
 O service usa o lock `/tmp/gerador-bench.lock`, o mesmo padrão do runner: uma execução manual
 concorrente sai com código 3 (lock ocupado), que a unidade trata como sucesso (`SuccessExitStatus=3`).
@@ -32,6 +37,7 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 
 Depois de `scripts/sync-code.sh` e `sudo bash /srv/gerador/app/scripts/setup-vps.sh`:
 
+- [ ] Após build e primeira execução manual completa: `sudo systemctl enable --now bench-nightly.timer`.
 - [ ] `systemctl list-timers bench-nightly.timer` mostra a próxima execução (03:00 ou 15:00 de Brasília).
 - [ ] `sudo systemctl start bench-nightly.service` (bloqueia até terminar; use `--no-block` se preferir).
 - [ ] Durante a execução, rodar `python3 -m bench.run ...` manualmente (sem `--lock-file`):

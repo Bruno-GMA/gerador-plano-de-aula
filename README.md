@@ -73,7 +73,14 @@ Saída: `bench-<run_id>.csv` e `env-<run_id>.json` em `/srv/gerador/results`.
 
 ## Timer noturno (manter a VPS ativa)
 
-O `setup-vps.sh` instala `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
+O `setup-vps.sh` instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
 03:00 e 15:00 (America/Sao_Paulo) como carga útil. Detalhes, decisões pendentes (PAYG vs carga
 agendada) e o checklist de verificação na VPS (ainda não feita): `docs/ops/keepalive.md`.
+Habilite o timer só depois do build do llama.cpp e da primeira execução manual completa (passo 3):
+
+```
+sudo systemctl enable --now bench-nightly.timer
+systemctl list-timers bench-nightly.timer
+```
+
 Uma execução manual concorrente sai com código 3 (mesmo lock `/tmp/gerador-bench.lock`).
