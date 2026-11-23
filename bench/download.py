@@ -33,7 +33,7 @@ def _urllib_fetch(url: str, dest: Path) -> None:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req) as resp, open(dest, "wb") as out:
+    with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as out:
         while chunk := resp.read(CHUNK):
             out.write(chunk)
 

@@ -1,5 +1,6 @@
 import csv
 import fcntl
+import http.client
 import json
 import tempfile
 import unittest
@@ -191,6 +192,39 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(run, "ensure_model", side_effect=OSError("sem rede")):
             self.assertEqual(run.main(self.argv()), 1)
         self.assertIn("sem rede", self.rows()[0]["error_tail"])
+
+    def test_incomplete_read_becomes_error_row_and_continues(self):
+        (self.tmp / "grid.toml").write_text(grid_toml(["cut", "ok2"]))
+
+        def fake_ensure(spec, models_dir):
+            if spec.id == "cut":
+                raise http.client.IncompleteRead(b"")
+            p = Path(models_dir) / spec.hf_file
+            p.write_text("x")
+            return p
+
+        with mock.patch.object(run, "ensure_model", side_effect=fake_ensure):
+            self.assertEqual(run.main(self.argv()), 1)
+        rows = self.rows()
+        errs = [r for r in rows if r["status"] == "error"]
+        self.assertEqual(len(errs), 1)
+        self.assertEqual(errs[0]["model_id"], "cut")
+        self.assertIn("IncompleteRead", errs[0]["error_tail"])
+        self.assertEqual(sum(r["status"] == "ok" for r in rows), 4)
+
+    def test_zero_csv_rows_is_error(self):
+        self.assertEqual(self.invoke(["empty1", "ok2"]), 1)
+        rows = self.rows()
+        errs = [r for r in rows if r["status"] == "error"]
+        self.assertEqual(len(errs), 1)
+        self.assertEqual(errs[0]["model_id"], "empty1")
+        self.assertIn("sem linhas CSV", errs[0]["error_tail"])
+        self.assertEqual(sum(r["status"] == "ok" for r in rows), 4)
+
+    def test_unopenable_lock_file_exits_2(self):
+        self.lock = self.tmp / "no-such-dir" / "bench.lock"
+        self.assertEqual(self.invoke(["ok1"]), 2)
+        self.assertEqual(self.bench_files(), [])
 
 
 if __name__ == "__main__":

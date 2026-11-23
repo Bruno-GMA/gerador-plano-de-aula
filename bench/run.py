@@ -4,6 +4,7 @@ Códigos de saída: 0 tudo ok; 1 algum modelo falhou; 2 preflight abortou; 3 loc
 """
 import argparse
 import fcntl
+import http.client
 import json
 import subprocess
 import sys
@@ -90,7 +91,7 @@ def _run_model(spec, args, grid, env, run_id) -> tuple[bool, list[dict]]:
     if not args.skip_download:
         try:
             ensure_model(spec, args.models_dir)
-        except (ChecksumError, OSError) as e:  # URLError é subclasse de OSError
+        except (ChecksumError, OSError, http.client.HTTPException) as e:  # URLError é OSError; IncompleteRead não
             return False, error_row(f"falha no download: {e}")
     if not model_path.is_file():
         return False, error_row(f"arquivo do modelo ausente: {model_path}")
@@ -110,7 +111,12 @@ def _run_model(spec, args, grid, env, run_id) -> tuple[bool, list[dict]]:
     meta["status"] = "ok"
     peak = parse_peak_rss_mb(report_text)
     meta["peak_rss_mb"] = "" if peak is None else str(peak)
-    return True, annotate_rows(proc.stdout, meta)
+    rows = annotate_rows(proc.stdout, meta)
+    if not rows:
+        tail = _tail(proc.stderr)
+        msg = "llama-bench saiu com 0 mas sem linhas CSV"
+        return False, error_row(f"{msg}\n{tail}" if tail else msg)
+    return True, rows
 
 
 def main(argv: list[str]) -> int:
@@ -129,7 +135,12 @@ def main(argv: list[str]) -> int:
             return 2
         models = [m for m in models if m.id in args.only]
 
-    with open(args.lock_file, "a") as lock:
+    try:
+        lock = open(args.lock_file, "a")
+    except OSError as e:
+        print(f"não foi possível abrir o lock {args.lock_file}: {e}", file=sys.stderr)
+        return 2
+    with lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

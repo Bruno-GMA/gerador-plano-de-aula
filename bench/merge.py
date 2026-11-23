@@ -75,6 +75,7 @@ def append_results(rows: list[dict], path: Path) -> None:
     # Reescrita atômica: temp no mesmo diretório + os.replace.
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
+        os.chmod(tmp_name, 0o644)
         with os.fdopen(fd, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=new_columns, restval="")
             writer.writeheader()
