@@ -59,8 +59,6 @@ with open(path, "w", encoding="utf-8") as f:
     f.write("\n")
 PY
 
-ln -sfn "$OUT" "$ROOT/current"
-
 # Binários copiados não podem depender da árvore de build.
 if ldd "$OUT/bin/llama-bench" 2>&1 | grep -qF "$SRC"; then
   echo "erro: llama-bench referencia bibliotecas em $SRC (build não estática)" >&2
@@ -76,6 +74,9 @@ for b in llama-bench llama-server; do
     exit 1
   fi
 done
+
+# So agora que todas as checagens passaram o `current` passa a apontar para este build.
+ln -sfn "$OUT" "$ROOT/current"
 
 echo "build ok: $OUT"
 cat "$OUT/build-info.json"

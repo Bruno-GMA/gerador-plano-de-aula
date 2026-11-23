@@ -35,7 +35,9 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 
 ## Verificação na VPS (pendente, não feita ainda)
 
-Depois de `scripts/sync-code.sh` e `sudo bash /srv/gerador/app/scripts/setup-vps.sh`:
+Depois do setup do README (bootstrap com `setup-vps.sh`, `scripts/sync-code.sh` e build do llama.cpp):
+(para reinstalar as unidades: `sudo bash /srv/gerador/app/scripts/setup-vps.sh`)
+
 
 - [ ] Após build e primeira execução manual completa: `sudo systemctl enable --now bench-nightly.timer`.
 - [ ] `systemctl list-timers bench-nightly.timer` mostra a próxima execução (03:00 ou 15:00 de Brasília).
