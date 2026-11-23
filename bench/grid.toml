@@ -1,0 +1,107 @@
+# Grade de benchmark. Pesquisa feita em 2026-11-23 na API do Hugging Face
+# (https://huggingface.co/api/models/<repo>/tree/main; sha256 = lfs.oid de cada arquivo, tamanho = lfs.size;
+#  nenhum arquivo foi baixado na pesquisa).
+#
+# FONTES USADAS
+#   Qwen3.5 (2B e 4B): https://huggingface.co/unsloth/Qwen3.5-2B-GGUF e https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+#     Motivo: a org oficial (Qwen) NAO publica GGUF do Qwen3.5 (so Qwen3, Qwen2.5 etc.); unsloth tem as 4 quantizacoes
+#     pedidas como arquivo unico. Modelos originais: Qwen/Qwen3.5-2B e Qwen/Qwen3.5-4B (pos-treinados, nao Base).
+#     Licenca: apache-2.0 (campo license do repo unsloth e do modelo base). Repos nao sao "gated".
+#     Observacao: sao multimodais; o mmproj-*.gguf NAO e necessario e nao esta na grade.
+#     Outros publicadores com GGUF do Qwen3.5 (nao usados): ggml-org (so 0.8B e 4B), bartowski, lmstudio-community.
+#
+# LACUNAS (nao substituir; decisao do autor)
+#   Tucano 2 (org oficial: https://huggingface.co/Polygl0t ; modelos Tucano2-qwen-{0.5B,1.5B,3.7B}-{Base,Instruct,Think}
+#   e Tucano2-0.6B-Base; licenca apache-2.0): a org NAO publica GGUF e nenhum publicador conhecido
+#   (ggml-org, unsloth, bartowski, lmstudio-community) tem GGUF das variantes Instruct/Think.
+#   Existem apenas GGUFs de terceiros pouco conhecidos, com UMA quantizacao (Q4_K_M), por isso FORA da grade:
+#     - ayodkay/tucano2-qwen-1.5b-instruct-Q4_K_M (tucano2-qwen-1.5b-instruct-Q4_K_M.gguf, 929969664 B,
+#       sha256 f1b749d3076edfe986686114b2585ca5a14ba7ec9ab7b934e9781ad011f938ea)
+#     - 2DTi/tucano2-0.5b-instruct-gguf e sandrogomes42/tucano2-0.5b-instruct-gguf (tucano2-0.5b-instruct-Q4_K_M.gguf,
+#       305603296 B, sha256 49f16e9d27db128a39a3d976271a297f1ef183b763c62ca9a0c0ba7c72c55c91; arquivos identicos)
+#     - mradermacher/Tucano2-0.6B-Base-GGUF: so o modelo BASE 0.6B (nao instruct); tem Q4_K_M, Q5_K_M e Q8_0,
+#       mas nao tem Q4_0.
+#   Tucano2-qwen-3.7B (Instruct/Think): nenhum GGUF encontrado. Opcao: converter com convert_hf_to_gguf.py +
+#   llama-quantize na maquina local do autor (nao na VPS) e registrar o sha256.
+#   Existem GGUFs de Tucano-2b4 (TucanoBR/Tucano-2b4, geracao anterior, nao "Tucano 2"), tambem ignorados.
+#
+# MEMORIA: maior arquivo unico = Qwen3.5-4B-Q8_0 (4,48 GB), cabe com folga nos 12 GB de RAM (mais KV cache e
+# overhead). Soma de todos os arquivos desta grade: 18,89 GB (~17,60 GiB) de download/disco.
+
+[bench]
+pp = 512
+tg = 128
+repetitions = 5
+threads = [1, 2]
+
+# 1.28 GB
+[[models]]
+id = "qwen3.5-2b-q4_k_m"
+family = "Qwen3.5"
+quant = "Q4_K_M"
+hf_repo = "unsloth/Qwen3.5-2B-GGUF"
+hf_file = "Qwen3.5-2B-Q4_K_M.gguf"
+sha256 = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+
+# 1.21 GB
+[[models]]
+id = "qwen3.5-2b-q4_0"
+family = "Qwen3.5"
+quant = "Q4_0"
+hf_repo = "unsloth/Qwen3.5-2B-GGUF"
+hf_file = "Qwen3.5-2B-Q4_0.gguf"
+sha256 = "cd70221bebaee0503e0f6717e174250cd7825aa88438b3aabec9ad55731d9bb1"
+
+# 1.44 GB
+[[models]]
+id = "qwen3.5-2b-q5_k_m"
+family = "Qwen3.5"
+quant = "Q5_K_M"
+hf_repo = "unsloth/Qwen3.5-2B-GGUF"
+hf_file = "Qwen3.5-2B-Q5_K_M.gguf"
+sha256 = "1885b3a9195f8cc09da9a7a7a75afdc1e8d5cbf9fc4a499c3961dddea37098ac"
+
+# 2.01 GB
+[[models]]
+id = "qwen3.5-2b-q8_0"
+family = "Qwen3.5"
+quant = "Q8_0"
+hf_repo = "unsloth/Qwen3.5-2B-GGUF"
+hf_file = "Qwen3.5-2B-Q8_0.gguf"
+sha256 = "1b04acba824817554f4ce23639bc8495ff70453b8fcb047900c731521021f2c1"
+
+# 2.74 GB
+[[models]]
+id = "qwen3.5-4b-q4_k_m"
+family = "Qwen3.5"
+quant = "Q4_K_M"
+hf_repo = "unsloth/Qwen3.5-4B-GGUF"
+hf_file = "Qwen3.5-4B-Q4_K_M.gguf"
+sha256 = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+
+# 2.58 GB
+[[models]]
+id = "qwen3.5-4b-q4_0"
+family = "Qwen3.5"
+quant = "Q4_0"
+hf_repo = "unsloth/Qwen3.5-4B-GGUF"
+hf_file = "Qwen3.5-4B-Q4_0.gguf"
+sha256 = "298fcb5fe7a77ccc79745ae24751560c5ac56874caff4bb39b1f2055bd72b8bb"
+
+# 3.14 GB
+[[models]]
+id = "qwen3.5-4b-q5_k_m"
+family = "Qwen3.5"
+quant = "Q5_K_M"
+hf_repo = "unsloth/Qwen3.5-4B-GGUF"
+hf_file = "Qwen3.5-4B-Q5_K_M.gguf"
+sha256 = "8814232b85594dcd46c50e5b8b29324a7efe9e746edbe8a3d1df3d3fce7aad39"
+
+# 4.48 GB
+[[models]]
+id = "qwen3.5-4b-q8_0"
+family = "Qwen3.5"
+quant = "Q8_0"
+hf_repo = "unsloth/Qwen3.5-4B-GGUF"
+hf_file = "Qwen3.5-4B-Q8_0.gguf"
+sha256 = "10cc391b403021dd11c614679d2fd92f611c3681d29e29651b717316965d61e1"

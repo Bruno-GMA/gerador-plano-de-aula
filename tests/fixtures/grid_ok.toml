@@ -1,0 +1,13 @@
+[bench]
+pp = 512
+tg = 128
+repetitions = 5
+threads = [1, 2]
+
+[[models]]
+id = "exemplo-q4km"
+family = "Exemplo"
+quant = "Q4_K_M"
+hf_repo = "org/repo-GGUF"
+hf_file = "modelo-Q4_K_M.gguf"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"

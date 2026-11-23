@@ -1,0 +1,5 @@
+build_commit,model_type,n_threads,n_prompt,n_gen,avg_ts,stddev_ts
+abc1234,test 1B Q4_K_M,1,512,0,10.00,0.10
+abc1234,test 1B Q4_K_M,1,0,128,2.00,0.05
+abc1234,test 1B Q4_K_M,2,512,0,18.00,0.20
+abc1234,test 1B Q4_K_M,2,0,128,3.50,0.04
