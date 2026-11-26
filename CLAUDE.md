@@ -77,8 +77,12 @@ Docker Compose orquestrando tudo. Reverse proxy com HTTPS (Caddy é uma opção 
 5. **Modo de raciocínio ("thinking"):** tratar como variável (ligado ou desligado) e medir o impacto no tempo.
    Não assumir que vale a pena.
 
-**Schema do plano de aula: PENDENTE.** A professora vai repassar o modelo que já usa.
-Não inventar campos definitivos. Usar um schema provisório isolado em um único arquivo, fácil de trocar.
+**Modelo de plano:** o primeiro é o plano de **Unidade** (um bimestre) da rede de Neópolis/SE, em
+`schemas/plano-unidade-neopolis.schema.json`: até 3 habilidades (códigos; descrição vem do banco) e 6 textos de
+~230 caracteres (especificações, metodologia, atividades/avaliações, recursos didáticos, referências, registro de
+adaptação). Turma e etapa vêm do formulário. **UX:** a professora escreve em texto livre e o modelo gera o plano;
+ela não preenche campo por campo. Um arquivo por modelo; **um segundo modelo virá**. Não inventar campos.
+Design: `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`.
 
 ## 7. Logs (obrigatório: são os dados da fase 2)
 
@@ -93,6 +97,8 @@ Cada geração grava uma linha com:
 | `model`, `quantization`, `llamacpp_commit`, `threads`, `ctx_size`, `thinking` | Reprodutibilidade |
 | `prompt_tokens`, `gen_tokens`, `ttft_ms`, `tokens_per_s`, `total_ms`, `peak_rss_mb` | Métricas técnicas |
 | `output_json` | Resultado bruto |
+| `template_id`, `turma`, `etapa` | Qual modelo de plano e contexto da geração |
+| `field_lengths` (JSON) | Medir o respeito ao alvo de ~230 caracteres por campo |
 | `usable` (bool), `difficulty` (1–5), `comment` (texto opcional) | Avaliação da professora |
 
 - **Pendente:** definir se `difficulty` mede (a) a adequação do plano ao ano dos alunos ou (b) o esforço dela para usar o plano.
@@ -148,7 +154,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 
 ## 11. Pendências (dependem do autor ou da professora)
 
-- [ ] Modelo de plano de aula da professora → schema JSON definitivo.
+- [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
 - [ ] Definição de `difficulty`: (a) adequação ao ano ou (b) esforço de uso.
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
 - [ ] Confirmar `lscpu` (extensões da CPU) e a região da VPS.
