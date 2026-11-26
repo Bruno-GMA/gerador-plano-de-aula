@@ -114,7 +114,7 @@ Cada geração grava uma linha com:
 | `field_lengths` (JSON) | Medir o respeito ao alvo de ~230 caracteres por campo |
 | `usable` (bool), `difficulty` (1–5), `comment` (texto opcional) | Avaliação da professora |
 
-- **Pendente:** definir se `difficulty` mede (a) a adequação do plano ao ano dos alunos ou (b) o esforço dela para usar o plano.
+- `difficulty` (1–5) mede **o esforço de uso** da professora para usar o plano (decidido em 2026-11-26), não a adequação ao ano.
 - Logs de aplicação/servidor **não devem** guardar o texto dos prompts fora dessa tabela.
 - Exportar para CSV com um comando (para análise posterior).
 
@@ -169,7 +169,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 ## 11. Pendências (dependem do autor ou da professora)
 
 - [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
-- [ ] Definição de `difficulty`: (a) adequação ao ano ou (b) esforço de uso.
+- [x] Definição de `difficulty`: esforço de uso (decidido em 2026-11-26).
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
 - [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
