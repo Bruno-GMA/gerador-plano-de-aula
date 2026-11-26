@@ -1,12 +1,16 @@
 # Design: modelo de plano "Unidade" (Neópolis/SE)
 
-Data: 2026-11-26. Status: aguardando aprovação do autor.
+Data: 2026-11-26. Status: aprovado pelo autor em 2026-11-26.
 
 ## Intenção
 
 Substituir o "schema provisório" do CLAUDE.md §6 pelo primeiro modelo real de plano: o plano de **Unidade** que a
 professora usa na rede municipal de Neópolis/SE. Um plano de Unidade cobre **um bimestre inteiro**. Outro modelo
 será apresentado depois, então cada modelo fica num arquivo próprio e isolado.
+
+**Princípio de UX (do autor):** a professora escreve **de forma livre**, do jeito que pensou o bimestre, e o modelo
+transforma isso neste plano. Ela não preenche campo por campo: a interface existe para aliviar a rotina dela.
+Fora o texto livre, o formulário pede só o mínimo (turma e bimestre).
 
 ## Campos do modelo (como a professora descreveu)
 
