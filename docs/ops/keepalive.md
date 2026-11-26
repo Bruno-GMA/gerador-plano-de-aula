@@ -24,7 +24,8 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 ## Checklist do autor
 
 - [ ] Ler a doc oficial acima e anotar aqui o limite atual e a data da leitura: ______
-- [ ] Decidir: Pay As You Go (com budget e alerta em R$ 0,01) **ou** só a carga agendada.
+- [x] Decidir: Pay As You Go (com budget e alerta em R$ 0,01) **ou** só a carga agendada.
+      **Decidido em 2026-11-26: carga agendada** (timer habilitado; PAYG não adotado por ora).
       Esta decisão é do autor; confirmar na doc oficial se PAYG evita a recuperação.
 - [ ] Criar alarme no OCI Monitoring (CPU e memória baixas) com aviso por e-mail; ficar atento
       aos e-mails da Oracle sobre instância ociosa.
@@ -33,17 +34,21 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 - [ ] `llama-server` residente com `--mlock`/`--no-mmap`: fica para o Plano 3 (conferir as flags
       em `docs/llamacpp-help/`).
 
-## Verificação na VPS (pendente, não feita ainda)
+## Verificação na VPS
 
 Depois do setup do README (bootstrap com `setup-vps.sh`, `scripts/sync-code.sh` e build do llama.cpp):
 (para reinstalar as unidades: `sudo bash /srv/gerador/app/scripts/setup-vps.sh`)
 
 
-- [ ] Após build e primeira execução manual completa: `sudo systemctl enable --now bench-nightly.timer`.
-- [ ] `systemctl list-timers bench-nightly.timer` mostra a próxima execução (03:00 ou 15:00 de Brasília).
+- [x] Após build e primeira execução manual completa: `sudo systemctl enable --now bench-nightly.timer`.
+      Feito em 2026-11-26, depois das grades completas de 25/11 15:00 e 26/11 03:00. As unidades instaladas
+      conferem com `deploy/systemd/` (diff vazio).
+- [x] `systemctl list-timers bench-nightly.timer` mostra a próxima execução (03:00 ou 15:00 de Brasília).
+      Primeira: 2026-11-26 18:00 UTC (15:00 BRT).
 - [ ] `sudo systemctl start bench-nightly.service` (bloqueia até terminar; use `--no-block` se preferir).
-- [ ] Durante a execução, rodar `python3 -m bench.run ...` manualmente (sem `--lock-file`):
-      esperado exit 3 (`echo $?`).
+- [x] Durante a execução, rodar `python3 -m bench.run ...` manualmente (sem `--lock-file`):
+      esperado exit 3 (`echo $?`). Verificado com o lock segurado por `flock /tmp/gerador-bench.lock`
+      (em vez de uma execução do service): saiu com 3 e "outra execução em andamento", sem criar arquivos.
 - [ ] Ao final, um novo `bench-*.csv` aparece em `/srv/gerador/results`;
       `systemctl status bench-nightly.service` não está `failed`.
 - [ ] `journalctl -u bench-nightly.service` para ver a saída.

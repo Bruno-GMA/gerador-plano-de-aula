@@ -172,7 +172,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 - [ ] Definição de `difficulty`: (a) adequação ao ano ou (b) esforço de uso.
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
-- [ ] Decidir a estratégia anti-recuperação (§9): Pay As You Go ou carga útil agendada.
+- [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
 - [ ] Verificar a licença do dataset bncc-dados (o GitHub informa MIT; ler `dados/LICENSE.md` antes de fechar).
 - [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
       é gratuito para apps (a doc não confirma; o "Custom Service Domain" coringa é pago). Senão, usar domínio próprio.
