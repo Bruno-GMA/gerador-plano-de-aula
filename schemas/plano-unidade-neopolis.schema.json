@@ -1,0 +1,45 @@
+{
+  "x-template": {
+    "id": "plano-unidade-neopolis/v1",
+    "descricao": "Plano de Unidade (bimestre) da rede municipal de Neópolis/SE. Ver docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md",
+    "tipo": "Unidade",
+    "componente": "Língua Portuguesa",
+    "turmas": ["6º ano", "7º ano"],
+    "etapas": ["1º bimestre", "2º bimestre", "3º bimestre", "4º bimestre"],
+    "alvo_caracteres": 230,
+    "rotulos": {
+      "habilidades": "Habilidades",
+      "especificacoes": "Especificações",
+      "metodologia": "Metodologia",
+      "atividades_avaliacoes": "Atividades/Avaliações",
+      "recursos_didaticos": "Recursos didáticos",
+      "referencias": "Referências",
+      "registro_adaptacao": "Registro de adaptação"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "habilidades": {
+      "type": "array",
+      "items": { "type": "string", "enum": [] },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "especificacoes": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "metodologia": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "atividades_avaliacoes": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "recursos_didaticos": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "referencias": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "registro_adaptacao": { "type": "string", "minLength": 1, "maxLength": 300 }
+  },
+  "required": [
+    "habilidades",
+    "especificacoes",
+    "metodologia",
+    "atividades_avaliacoes",
+    "recursos_didaticos",
+    "referencias",
+    "registro_adaptacao"
+  ],
+  "additionalProperties": false
+}

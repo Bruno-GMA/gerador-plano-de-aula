@@ -90,6 +90,34 @@ scripts/pull-results.sh
 
 Saída: `bench-<run_id>.csv` e `env-<run_id>.json` em `/srv/gerador/results`.
 
+## Teste de fumaça do modelo de plano
+
+O modelo de plano fica em `schemas/plano-unidade-neopolis.schema.json` (plano de Unidade = bimestre;
+design em `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`). O teste abaixo gera um
+plano real no `llama-server` e confere que os códigos saem só das candidatas (1 a 3) e que nenhum texto
+passa de 300 caracteres. Não é benchmark. Rode com nenhum benchmark em execução (lock
+`/tmp/gerador-bench.lock` livre). As candidatas de exemplo (`plano/exemplos/candidatas-noticia.json`)
+vêm do bncc-dados e ainda não foram conferidas contra o PDF do MEC.
+
+```
+# 1. no seu computador: sincronizar (inclui plano/ e schemas/)
+scripts/sync-code.sh
+
+# 2. na VPS: subir o servidor em segundo plano e esperar ficar pronto
+tmux new -d -s server "/opt/llama.cpp/current/bin/llama-server -m /srv/gerador/models/Qwen3.5-2B-Q4_0.gguf \
+  -t 2 -c 4096 -np 1 --host 127.0.0.1 --port 8080 --reasoning-budget 0"
+until curl -sf 127.0.0.1:8080/health; do sleep 2; done
+
+# 3. na VPS: gerar um plano (saída 0 = ok)
+cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
+  --template schemas/plano-unidade-neopolis.schema.json \
+  --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --etapa "2º bimestre" \
+  --texto "No bimestre vou trabalhar notícia: leitura de jornais, identificar fato e opinião, e no fim a turma escreve uma notícia sobre a escola."
+
+# 4. na VPS: derrubar o servidor (não disputar CPU com os benchmarks)
+tmux kill-session -t server
+```
+
 ## Timer noturno (manter a VPS ativa)
 
 O `setup-vps.sh` (rodado a partir do bootstrap, que inclui `deploy/`) instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
