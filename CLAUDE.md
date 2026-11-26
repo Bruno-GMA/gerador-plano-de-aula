@@ -171,7 +171,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 - [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
 - [ ] Definição de `difficulty`: (a) adequação ao ano ou (b) esforço de uso.
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
-- [ ] Confirmar `lscpu` (extensões da CPU) e a região da VPS.
+- [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
 - [ ] Decidir a estratégia anti-recuperação (§9): Pay As You Go ou carga útil agendada.
 - [ ] Verificar a licença do dataset bncc-dados (o GitHub informa MIT; ler `dados/LICENSE.md` antes de fechar).
 - [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
