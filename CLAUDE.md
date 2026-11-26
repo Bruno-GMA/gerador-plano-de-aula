@@ -173,7 +173,12 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
 - [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
-- [ ] Verificar a licença do dataset bncc-dados (o GitHub informa MIT; ler `dados/LICENSE.md` antes de fechar).
+- [x] Verificar a licença do dataset bncc-dados (2026-11-26): os **dados** (`dados/`) são **CC BY 4.0**; o **código** do
+      pipeline é MIT (é o que o GitHub mostra no cabeçalho). Uso comercial e adaptação permitidos, **com atribuição**:
+      "bncc.dev (mantido pela Profy)" com link para https://github.com/bncc-dev/bncc-dados. Nossa cópia = versão
+      `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`, DOI 10.5281/zenodo.21625233.
+- [ ] Atribuição do bncc-dados (CC BY 4.0): colocar o crédito no rodapé/"Sobre" da aplicação e no README; citar o
+      dataset (`CITATION.cff` deles) no artigo da fase 2.
 - [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
       é gratuito para apps (a doc não confirma; o "Custom Service Domain" coringa é pago). Senão, usar domínio próprio.
 
