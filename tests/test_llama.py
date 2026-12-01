@@ -75,6 +75,24 @@ class ChatStreamTest(unittest.TestCase):
             with self.assertRaises(ErroServidor):
                 chat_stream(srv.url, {"messages": []})
 
+    def test_stream_interrompido_sem_done(self):
+        # o servidor fecha a conexão depois de um trecho, sem [DONE] (ex.: llama-server morto no meio)
+        with ServidorFalso([json.dumps({"choices": [{"delta": {"content": '{"a'}}]})]) as srv:
+            with self.assertRaises(ErroServidor) as cm:
+                chat_stream(srv.url, {"messages": []})
+        self.assertIn("interrompido", str(cm.exception))
+
+    def test_finish_reason_sem_done_e_fim_normal(self):
+        trechos = [json.dumps({"choices": [{"delta": {"content": "{}"}, "finish_reason": "stop"}]})]
+        with ServidorFalso(trechos) as srv:
+            self.assertEqual(chat_stream(srv.url, {"messages": []}).content, "{}")
+
+    def test_linha_error_do_sse(self):
+        with ServidorFalso([("error", json.dumps({"message": "slot indisponível"}))]) as srv:
+            with self.assertRaises(ErroServidor) as cm:
+                chat_stream(srv.url, {"messages": []})
+        self.assertIn("slot indisponível", str(cm.exception))
+
     def test_servidor_fora_do_ar(self):
         with self.assertRaises(ErroServidor):
             chat_stream(porta_fechada(), {"messages": []}, timeout=5)

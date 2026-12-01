@@ -193,7 +193,10 @@ def gerar(entrada: Entrada, cfg: Config) -> Resultado:
                 resposta = llama.chat_stream(cfg.url, body)
         except llama.ErroServidor as e:
             linha.update(status="erro_servidor", erro=str(e), peak_rss_mb=amostrador.pico_mb)
+            linha["bench_em_execucao"] = linha["bench_em_execucao"] or bench_em_execucao(cfg.bench_lock)
             return Resultado("erro_servidor", logs.gravar(con, linha), None, str(e))
+        # o benchmark pode ter começado durante a geração (ex.: 15:00): amostra de novo no fim
+        linha["bench_em_execucao"] = linha["bench_em_execucao"] or bench_em_execucao(cfg.bench_lock)
 
         linha.update(llama.metricas(resposta))
         linha.update(peak_rss_mb=amostrador.pico_mb, output_json=resposta.content)

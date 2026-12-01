@@ -117,6 +117,20 @@ class AvaliarTest(unittest.TestCase):
                     registrar_avaliacao(self.db, self.id, True, dificuldade, None)
         self.assertEqual(self.ler(), (None, None, None))
 
+    def test_avaliar_so_geracao_ok(self):
+        con = abrir(self.db)
+        falha = gravar(con, linha_basica(status="sem_candidatas"))
+        con.close()
+        with self.assertRaises(ValueError) as cm:
+            registrar_avaliacao(self.db, falha, True, 3, None)
+        self.assertIn("sem_candidatas", str(cm.exception))
+        con = sqlite3.connect(self.db)
+        try:
+            r = con.execute("SELECT usable, difficulty FROM geracao WHERE id = ?", (falha,)).fetchone()
+        finally:
+            con.close()
+        self.assertEqual(r, (None, None))
+
     def test_avaliar_id_inexistente(self):
         with self.assertRaises(ValueError):
             registrar_avaliacao(self.db, 999, True, 3, None)

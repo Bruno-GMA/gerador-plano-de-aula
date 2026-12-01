@@ -159,6 +159,35 @@ class GerarTest(unittest.TestCase):
         self.assertEqual(linha["status"], "erro_servidor")
         self.assertTrue(linha["erro"])
 
+    def test_servidor_cai_no_meio_do_stream(self):
+        with ServidorFalso([json.dumps({"choices": [{"delta": {"content": '{"habil'}}]})], props=PROPS) as srv:
+            r = gerar(self.entrada(), self.amb.config(srv.url))
+        self.assertEqual(r.status, "erro_servidor")
+        (linha,) = self.amb.linhas()
+        self.assertEqual(linha["status"], "erro_servidor")
+
+    def test_benchmark_que_comeca_durante_a_geracao_e_marcado(self):
+        lock = self.amb.app / "bench.lock"
+        lock.touch()
+        segurando = []
+
+        def bench_comeca():
+            fd = os.open(lock, os.O_RDWR)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            segurando.append(fd)
+
+        cfg = self.amb.config("x")
+        trechos = trechos_de_conteudo(json.dumps(UNIDADE))
+        with ServidorFalso(trechos, props=PROPS, ao_receber=bench_comeca) as srv:
+            cfg = cfg.__class__(**{**cfg.__dict__, "url": srv.url, "bench_lock": lock})
+            try:
+                r = gerar(self.entrada(), cfg)
+            finally:
+                for fd in segurando:
+                    os.close(fd)
+        self.assertEqual(r.status, "ok", r.erro)
+        self.assertEqual(self.amb.linhas()[0]["bench_em_execucao"], 1)
+
     def test_entrada_invalida_nao_grava(self):
         casos = [
             dict(template="plano-semanal-penedo", etapa=None),  # falta o período

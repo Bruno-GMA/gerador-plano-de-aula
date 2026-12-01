@@ -96,12 +96,16 @@ def registrar_avaliacao(db_path: Path, id: int, usable: bool, difficulty: int, c
         raise ValueError(f"dificuldade deve ser de 1 a 5 (veio {difficulty})")
     con = _conectar_existente(db_path)
     try:
-        cur = con.execute(
+        achado = con.execute("SELECT status FROM geracao WHERE id = ?", (id,)).fetchone()
+        if achado is None:
+            raise ValueError(f"geração {id} não existe")
+        if achado[0] != "ok":
+            # % de planos usáveis só conta planos que chegaram à professora
+            raise ValueError(f"geração {id} tem status {achado[0]}; só gerações com status ok são avaliadas")
+        con.execute(
             "UPDATE geracao SET usable = ?, difficulty = ?, comment = ? WHERE id = ?",
             (int(usable), difficulty, comment, id),
         )
-        if cur.rowcount == 0:
-            raise ValueError(f"geração {id} não existe")
         con.commit()
     finally:
         con.close()

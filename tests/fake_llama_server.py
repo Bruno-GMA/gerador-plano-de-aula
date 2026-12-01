@@ -29,6 +29,8 @@ class _Handler(BaseHTTPRequestHandler):
         dono = self.server.dono
         tamanho = int(self.headers.get("Content-Length", "0"))
         dono.requisicoes.append(json.loads(self.rfile.read(tamanho) or b"{}"))
+        if dono.ao_receber is not None:
+            dono.ao_receber()
         if dono.status_http != 200:
             self._json(dono.status_http, {"error": {"message": "falha simulada"}})
             return
@@ -36,15 +38,17 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
         for trecho in dono.trechos:
-            self.wfile.write(f"data: {trecho}\n\n".encode())
+            campo, valor = trecho if isinstance(trecho, tuple) else ("data", trecho)
+            self.wfile.write(f"{campo}: {valor}\n\n".encode())
             self.wfile.flush()
 
 
 class ServidorFalso:
-    def __init__(self, trechos=None, props=None, status_http=200):
+    def __init__(self, trechos=None, props=None, status_http=200, ao_receber=None):
         self.trechos = list(trechos or [])
         self.props = props or {}
         self.status_http = status_http
+        self.ao_receber = ao_receber
         self.requisicoes: list[dict] = []
         self._srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         self._srv.dono = self

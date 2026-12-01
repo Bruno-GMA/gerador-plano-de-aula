@@ -26,6 +26,19 @@ def _ms(desde: float) -> float:
     return round((time.monotonic() - desde) * 1000, 1)
 
 
+def _mensagem_de_erro(dado: str) -> str:
+    try:
+        obj = json.loads(dado)
+    except json.JSONDecodeError:
+        return dado[:200]
+    if isinstance(obj, dict):
+        interno = obj.get("error", obj)
+        if isinstance(interno, dict):
+            return str(interno.get("message", interno))
+        return str(interno)
+    return str(obj)
+
+
 def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
     corpo = dict(body, stream=True)
     req = urllib.request.Request(
@@ -36,6 +49,7 @@ def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
     partes: list[str] = []
     ttft_ms = None
     usage = timings = None
+    terminou = False  # [DONE] ou finish_reason; sem isso, EOF = servidor caiu no meio
     t0 = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -44,10 +58,13 @@ def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
                 if not linha:
                     break
                 linha = linha.decode("utf-8", errors="replace").strip()
+                if linha.startswith("error:"):
+                    raise ErroServidor(_mensagem_de_erro(linha[len("error:") :].strip()))
                 if not linha.startswith("data:"):
                     continue
                 dado = linha[len("data:") :].strip()
                 if dado == "[DONE]":
+                    terminou = True
                     break
                 try:
                     evento = json.loads(dado)
@@ -57,6 +74,8 @@ def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
                     erro = evento["error"]
                     raise ErroServidor(erro.get("message", str(erro)) if isinstance(erro, dict) else str(erro))
                 for escolha in evento.get("choices") or []:
+                    if escolha.get("finish_reason"):
+                        terminou = True
                     texto = (escolha.get("delta") or {}).get("content")
                     if isinstance(texto, str) and texto:
                         if ttft_ms is None:
@@ -70,6 +89,8 @@ def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
         raise ErroServidor(f"llama-server respondeu HTTP {e.code}") from e
     except (urllib.error.URLError, OSError) as e:
         raise ErroServidor(f"llama-server inacessível em {url}: {e}") from e
+    if not terminou:
+        raise ErroServidor("stream interrompido antes do fim (sem [DONE] nem finish_reason)")
     return Resposta("".join(partes), ttft_ms, _ms(t0), usage, timings)
 
 
