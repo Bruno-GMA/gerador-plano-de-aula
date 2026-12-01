@@ -115,11 +115,18 @@ Cada geração grava uma linha com:
 | `output_json` | Resultado bruto |
 | `template_id`, `turma`, `etapa` | Qual modelo de plano e contexto da geração |
 | `field_lengths` (JSON) | Medir o respeito ao alvo de ~230 caracteres por campo |
+| `status`, `erro` | `ok`, `sem_candidatas`, `saida_invalida`, `erro_servidor` e a mensagem |
+| `periodo`, `raw_codes`, `output_final_json`, `aparados`, `no_teto` | Plano semanal e corte no limite da professora |
+| `host`, `app_commit`, `bncc_versao`, `loadavg_1m`, `bench_em_execucao` | Onde e com que versão rodou; carga da VPS e benchmark noturno |
 | `usable` (bool), `difficulty` (1–5), `comment` (texto opcional) | Avaliação da professora |
 
 - `difficulty` (1–5) mede **o esforço de uso** da professora para usar o plano (decidido em 2026-11-26), não a adequação ao ano.
 - Logs de aplicação/servidor **não devem** guardar o texto dos prompts fora dessa tabela.
-- Exportar para CSV com um comando (para análise posterior).
+- Exportar para CSV com um comando: `python3 -m plano.logs exportar --db ... --saida logs.csv`.
+- Implementado em `plano/pipeline.py` e `plano/logs.py` (`python3 -m plano.gerar`); design em
+  `docs/superpowers/specs/2026-12-02-pipeline-geracao-logs-design.md`. **Só as gerações feitas na VPS contam como
+  dado da fase 2** (a coluna `host` separa os testes locais). `extracted_params` fica nulo enquanto a extração (§6.1)
+  estiver fora. Backup fora da VPS: `scripts/pull-logs.sh`.
 
 ## 8. Benchmark inicial (primeira tarefa: decide se o projeto é viável)
 

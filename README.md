@@ -156,6 +156,41 @@ vir da professora (textos reais, sem nome de aluno): sem ele não se afirma que 
 casamento, `plano.recuperacao` sai com código 1 e pede mais detalhes; código 2 = turma ou exemplos inválidos; código 3 =
 banco ou arquivo ilegível.
 
+## Pipeline de geração (com logs)
+
+Gera um plano de ponta a ponta e grava uma linha por geração em `logs.sqlite` (CLAUDE.md §6 e §7). Design em
+`docs/superpowers/specs/2026-12-02-pipeline-geracao-logs-design.md`. **Só as gerações feitas na VPS contam como dado
+da fase 2** (tempo, memória e carga são lidos do host do `llama-server`; a coluna `host` separa os testes locais).
+
+```
+# 1. no seu computador: sincronizar o código (grava /srv/gerador/app/VERSION com o commit)
+scripts/sync-code.sh
+
+# 2. na VPS, uma vez (ou ao trocar a versão do dataset): importar a BNCC do commit fixado, com hash conferido
+bash /srv/gerador/app/scripts/importar-bncc.sh
+
+# 3. na VPS: subir o servidor (fora das janelas do benchmark: 03:00–04:40 e 15:00–16:40, horário de Brasília)
+tmux new -d -s server "/opt/llama.cpp/current/bin/llama-server -m /srv/gerador/models/Qwen3.5-2B-Q4_0.gguf \
+  -t 2 -c 4096 -np 1 --host 127.0.0.1 --port 8080 --reasoning-budget 0"
+until curl -sf 127.0.0.1:8080/health; do sleep 2; done
+
+# 4. na VPS: gerar (plano de Unidade com --etapa; semanal com --template plano-semanal-penedo e --periodo)
+cd /srv/gerador/app && python3 -m plano.gerar --template plano-unidade-neopolis --turma "6º ano" \
+  --etapa "2º bimestre" --bncc-db /srv/gerador/data/bncc.sqlite --logs-db /srv/gerador/data/logs.sqlite \
+  --texto "No bimestre vou trabalhar notícia: leitura de jornais, fato e opinião e uma notícia sobre a escola."
+
+# 5. registrar a avaliação da professora (usável; dificuldade = esforço de uso, 1 a 5)
+python3 -m plano.logs avaliar --db /srv/gerador/data/logs.sqlite --id 1 --usavel sim --dificuldade 2 \
+  --comentario "usou com poucos ajustes"
+
+# 6. no seu computador: backup fora da VPS (backup/ não vai para o git) e exportação para CSV
+scripts/pull-logs.sh
+python3 -m plano.logs exportar --db backup/logs-<data>.sqlite --saida logs.csv
+```
+
+Saída do `plano.gerar`: 0 ok; 1 sem candidatas ou saída inválida (as duas ficam no log); 2 entrada inválida (não
+grava); 3 servidor ou banco inacessível.
+
 ## Timer noturno (manter a VPS ativa)
 
 O `setup-vps.sh` (rodado a partir do bootstrap, que inclui `deploy/`) instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
