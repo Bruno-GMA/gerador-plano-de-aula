@@ -1,0 +1,60 @@
+{
+  "x-template": {
+    "id": "plano-semanal-penedo/v1",
+    "descricao": "Plano semanal da rede de Penedo. Ver docs/superpowers/specs/2026-12-01-modelo-plano-semanal-penedo-design.md",
+    "tipo": "Semanal",
+    "componente": "Língua Portuguesa",
+    "turmas": [
+      "6º ano",
+      "7º ano"
+    ],
+    "entradas": [
+      "turma",
+      "periodo"
+    ],
+    "alvo_caracteres": {
+      "desdobramentos": 60,
+      "resultado_avaliacao": 90
+    },
+    "prompt_plano": "plano semanal",
+    "prompt_texto_livre": "Como pensei a semana",
+    "rotulos": {
+      "habilidades": "Habilidades",
+      "desdobramentos": "Desdobramentos didático-pedagógicos (DesDP)",
+      "resultado_avaliacao": "Resultado da avaliação"
+    },
+    "descricoes": {
+      "habilidades": "o objetivo da semana; escolha as mais ligadas às atividades descritas",
+      "desdobramentos": "as atividades feitas em sala, em poucas palavras (ex.: leitura de texto, produção de texto)",
+      "resultado_avaliacao": "como a avaliação aparece ao fim da semana (ex.: apresentação em sala, revisão, entrega de trabalhos); se a professora disser que a atividade continua ou encerra um projeto, a redação deve mostrar isso"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "habilidades": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": []
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "desdobramentos": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "resultado_avaliacao": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90
+    }
+  },
+  "required": [
+    "habilidades",
+    "desdobramentos",
+    "resultado_avaliacao"
+  ],
+  "additionalProperties": false
+}
