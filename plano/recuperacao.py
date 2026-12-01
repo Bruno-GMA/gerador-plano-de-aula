@@ -1,0 +1,140 @@
+"""Recuperação das habilidades candidatas (BM25 em memória sobre o recorte da BNCC).
+
+Do texto livre da professora e da turma, devolve ~5 a 8 habilidades para o `enum` da geração restrita.
+Só biblioteca padrão. Quem escolhe os códigos finais é o modelo; aqui só se reduz o universo.
+"""
+import math
+import re
+import sqlite3
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+K1 = 1.5
+B = 0.75
+
+STOPWORDS = frozenset(
+    """
+    uma uns umas por para com sem sob sobre entre ate apos como mais menos muito muita muitos muitas
+    seu sua seus suas dele dela deles delas este esta estes estas esse essa esses essas isso isto aquele aquela
+    que quem qual quais quando onde porque pois mas porem tambem ainda So sao era foi ser tem ter ja
+    nos nas aos das dos num numa nuns numas pelo pela pelos pelas
+    turma aula aulas bimestre semana vai vou vamos fim trabalhar
+    """.lower().split()
+)
+
+_PLURAIS = (("oes", "ao"), ("aes", "ao"), ("ais", "al"), ("eis", "el"), ("res", "r"), ("ns", "m"), ("s", ""))
+
+
+class SemCandidatas(ValueError):
+    """Nenhuma habilidade do ano casou com o texto (a interface deve pedir mais detalhes)."""
+
+
+def _sem_acento(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+
+
+def _singular(palavra: str) -> str:
+    if len(palavra) > 4:
+        for fim, troca in _PLURAIS:
+            if palavra.endswith(fim):
+                return palavra[: len(palavra) - len(fim)] + troca
+    return palavra
+
+
+def tokens(texto: str) -> list[str]:
+    """Palavras úteis para a busca: sem acento, minúsculas, sem stopwords nem palavras curtas, plural simplificado."""
+    saida = []
+    for palavra in re.findall(r"[a-z0-9]+", _sem_acento(texto)):
+        if len(palavra) < 3 or palavra in STOPWORDS:
+            continue
+        saida.append(_singular(palavra))
+    return saida
+
+
+def ano_da_turma(turma: str) -> int:
+    m = re.fullmatch(r"\s*([67])\s*º\s*ano\s*", turma.lower())
+    if not m:
+        raise ValueError(f"turma inválida: {turma!r} (use '6º ano' ou '7º ano')")
+    return int(m.group(1))
+
+
+@dataclass(frozen=True)
+class Habilidade:
+    codigo: str
+    anos: frozenset[int]
+    descricao_oficial: str
+    contexto: str = ""
+
+    @property
+    def texto_busca(self) -> str:
+        return f"{self.descricao_oficial} {self.contexto}"
+
+
+@dataclass(frozen=True)
+class Candidata:
+    codigo: str
+    descricao_oficial: str
+    score: float
+
+
+class Indice:
+    def __init__(self, habilidades: list[Habilidade]):
+        self.habilidades = list(habilidades)
+        docs = [tokens(h.texto_busca) for h in self.habilidades]
+        self._tf = [Counter(d) for d in docs]
+        self._tam = [len(d) for d in docs]
+        self._media = (sum(self._tam) / len(docs)) if docs else 0.0
+        self._df = Counter(t for d in docs for t in set(d))
+        self._n = len(docs)
+
+    @classmethod
+    def desde_db(cls, db_path: Path) -> "Indice":
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            linhas = con.execute(
+                "SELECT codigo, ano, descricao_oficial, pratica_de_linguagem, campo_de_atuacao, "
+                "objeto_de_conhecimento FROM habilidade ORDER BY codigo"
+            ).fetchall()
+        finally:
+            con.close()
+        habilidades = [
+            Habilidade(
+                codigo,
+                frozenset(int(a) for a in ano.split(",") if a),
+                descricao,
+                "; ".join(p for p in (pratica, campo, objeto) if p),
+            )
+            for codigo, ano, descricao, pratica, campo, objeto in linhas
+        ]
+        return cls(habilidades)
+
+    def _score(self, i: int, consulta: set[str]) -> float:
+        score = 0.0
+        for termo in consulta:
+            f = self._tf[i].get(termo, 0)
+            if not f:
+                continue
+            df = self._df[termo]
+            idf = math.log(1 + (self._n - df + 0.5) / (df + 0.5))
+            norma = K1 * (1 - B + B * self._tam[i] / self._media)
+            score += idf * f * (K1 + 1) / (f + norma)
+        return score
+
+    def candidatas(self, texto: str, turma: str, k: int = 8) -> list[Candidata]:
+        ano = ano_da_turma(turma)
+        consulta = set(tokens(texto))
+        if not consulta:
+            raise SemCandidatas("o texto não tem palavras úteis para a busca")
+        pontuadas = []
+        for i, h in enumerate(self.habilidades):
+            if ano not in h.anos:
+                continue
+            score = self._score(i, consulta)
+            if score > 0:
+                pontuadas.append((-score, h.codigo, h))
+        if not pontuadas:
+            raise SemCandidatas("nenhuma habilidade do ano casou com o texto")
+        pontuadas.sort(key=lambda t: (t[0], t[1]))
+        return [Candidata(h.codigo, h.descricao_oficial, -neg) for neg, _, h in pontuadas[:k]]
