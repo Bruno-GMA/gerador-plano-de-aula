@@ -3,9 +3,12 @@
 Do texto livre da professora e da turma, devolve ~5 a 8 habilidades para o `enum` da geração restrita.
 Só biblioteca padrão. Quem escolhe os códigos finais é o modelo; aqui só se reduz o universo.
 """
+import argparse
+import json
 import math
 import re
 import sqlite3
+import sys
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
@@ -110,6 +113,9 @@ class Indice:
         ]
         return cls(habilidades)
 
+    def codigos_do_ano(self, ano: int) -> set[str]:
+        return {h.codigo for h in self.habilidades if ano in h.anos}
+
     def _score(self, i: int, consulta: set[str]) -> float:
         score = 0.0
         for termo in consulta:
@@ -138,3 +144,33 @@ class Indice:
             raise SemCandidatas("nenhuma habilidade do ano casou com o texto")
         pontuadas.sort(key=lambda t: (t[0], t[1]))
         return [Candidata(h.codigo, h.descricao_oficial, -neg) for neg, _, h in pontuadas[:k]]
+
+
+def main(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="plano.recuperacao")
+    p.add_argument("--db", type=Path, required=True)
+    p.add_argument("--turma", required=True, help="'6º ano' ou '7º ano'")
+    p.add_argument("--texto", required=True)
+    p.add_argument("-k", type=int, default=8)
+    p.add_argument("--saida", type=Path, help="grava {codigo: descricao_oficial} (formato do --candidatas do plano.smoke)")
+    args = p.parse_args(argv)
+    try:
+        candidatas = Indice.desde_db(args.db).candidatas(args.texto, args.turma, args.k)
+    except SemCandidatas as e:
+        print(f"{e}. Descreva um pouco mais (gênero textual, atividades, o que os alunos vão fazer).", file=sys.stderr)
+        return 1
+    except ValueError as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 2
+    for c in candidatas:
+        print(f"{c.score:5.2f} {c.codigo} {c.descricao_oficial[:90]}")
+    if args.saida:
+        args.saida.write_text(
+            json.dumps({c.codigo: c.descricao_oficial for c in candidatas}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

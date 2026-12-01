@@ -128,6 +128,33 @@ cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
 tmux kill-session -t server
 ```
 
+## Recuperação das habilidades
+
+Dados da BNCC: [bncc.dev](https://github.com/bncc-dev/bncc-dados) (mantido pela Profy), licença CC BY 4.0, versão
+`dados-2026.08` (commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`). Design em
+`docs/superpowers/specs/2026-12-02-recuperacao-habilidades-design.md`.
+
+```
+# 1. baixar o arquivo do commit fixado (o hash do blob deve ser fd4250a52f2d9e605e612fada873ee478972154e)
+mkdir -p /tmp/bncc && curl -sL -o /tmp/bncc/ef.json \
+  https://raw.githubusercontent.com/bncc-dev/bncc-dados/7f70ff1de33c4a1cc2ed18604a45fa5c4678494f/dados/bncc-2018/ensino-fundamental.json
+git hash-object /tmp/bncc/ef.json
+
+# 2. importar o recorte (120 habilidades de LP do 6º/7º ano) para data/bncc.sqlite (ignorado pelo git)
+python3 -m plano.bncc --json /tmp/bncc/ef.json --db data/bncc.sqlite
+
+# 3. candidatas para um texto livre; --saida grava {codigo: descricao} (aceito por `plano.smoke --candidatas`)
+python3 -m plano.recuperacao --db data/bncc.sqlite --turma "6º ano" -k 8 --saida /tmp/cand.json \
+  --texto "No bimestre vou trabalhar notícia: leitura de jornais e produção de uma notícia sobre a escola."
+
+# 4. medir a pertinência com exemplos rotulados pela professora (recall@k e algum@k)
+python3 -m plano.avaliar_recuperacao --db data/bncc.sqlite --exemplos exemplos.json --k 5 8
+```
+
+`exemplos.json` é uma lista de `{"texto": "...", "turma": "6º ano", "codigos": ["EF67LP09", ...]}`. O gabarito precisa
+vir da professora (textos reais, sem nome de aluno): sem ele não se afirma que as candidatas são pertinentes. Sem nenhum
+casamento, `plano.recuperacao` sai com código 1 e pede mais detalhes.
+
 ## Timer noturno (manter a VPS ativa)
 
 O `setup-vps.sh` (rodado a partir do bootstrap, que inclui `deploy/`) instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
