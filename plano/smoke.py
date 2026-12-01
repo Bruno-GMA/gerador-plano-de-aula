@@ -88,6 +88,13 @@ def check_output(content: str, template: dict, candidate_codes: list[str]) -> di
     }
 
 
+def avisos(result: dict) -> list[str]:
+    """Avisos para o stderr: campo com tamanho igual ao máximo pode ter sido cortado pela gramática."""
+    if not result.get("ok"):
+        return []
+    return [f"aviso: possível corte em {n} (tamanho igual ao máximo)" for n in result.get("no_teto", [])]
+
+
 def _post(url: str, body: dict) -> dict:
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
@@ -136,6 +143,8 @@ def main(argv: list[str]) -> int:
     result = check_output(content, template, list(candidatas))
     result.update({"wall_ms": wall_ms, "usage": resp.get("usage"), "timings": resp.get("timings")})
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    for linha in avisos(result):
+        print(linha, file=sys.stderr)
     return 0 if result["ok"] else 1
 
 

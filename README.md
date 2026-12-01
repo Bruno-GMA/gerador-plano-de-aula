@@ -119,7 +119,9 @@ cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
   --template schemas/plano-semanal-penedo.schema.json \
   --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --periodo "30/11 a 04/12" \
   --texto "Nesta semana a turma revisa a notícia sobre a escola e entrega o trabalho na sexta-feira."
-# `no_teto` na saída lista campos com tamanho igual ao máximo (possível texto cortado)
+# `no_teto` na saída lista campos com tamanho igual ao máximo (possível texto cortado) e o stderr traz um aviso.
+# O primeiro teste real do semanal (2B Q4_0) já cortou o `desdobramentos` em 60 caracteres: a taxa de `no_teto`
+# do plano semanal é métrica a acompanhar, não caso raro.
 
 # 4. na VPS: derrubar o servidor (não disputar CPU com os benchmarks)
 tmux kill-session -t server

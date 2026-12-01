@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from plano.smoke import build_messages, check_output, resolve_entradas
+from plano.smoke import avisos, build_messages, check_output, resolve_entradas
 from plano.template import TEMPLATES_DIR, load_template
 
 CANDIDATAS = {"EF06LP01": "Desc um.", "EF67LP03": "Desc dois.", "EF69LP03": "Desc tres."}
@@ -76,6 +76,24 @@ class CheckOutputSemanalTest(unittest.TestCase):
         r = check_output(saida_semanal(["EF06LP01"], "á" * 60), self.t, list(CANDIDATAS))
         self.assertTrue(r["ok"])
         self.assertEqual(r["lengths"]["desdobramentos"], 60)
+
+
+class AvisosTest(unittest.TestCase):
+    def test_avisa_possivel_corte(self):
+        r = {"ok": True, "no_teto": ["desdobramentos", "resultado_avaliacao"]}
+        self.assertEqual(
+            avisos(r),
+            [
+                "aviso: possível corte em desdobramentos (tamanho igual ao máximo)",
+                "aviso: possível corte em resultado_avaliacao (tamanho igual ao máximo)",
+            ],
+        )
+
+    def test_sem_aviso_quando_nada_no_teto(self):
+        self.assertEqual(avisos({"ok": True, "no_teto": []}), [])
+
+    def test_sem_aviso_quando_saida_invalida(self):
+        self.assertEqual(avisos({"ok": False, "erro": "JSON inválido"}), [])
 
 
 class ResolveEntradasTest(unittest.TestCase):
