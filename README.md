@@ -114,6 +114,16 @@ cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
   --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --etapa "2º bimestre" \
   --texto "No bimestre vou trabalhar notícia: leitura de jornais, identificar fato e opinião, e no fim a turma escreve uma notícia sobre a escola."
 
+# 3b. na VPS: plano semanal (Penedo): troca o schema e passa o período em vez da etapa
+cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
+  --template schemas/plano-semanal-penedo.schema.json \
+  --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --periodo "30/11 a 04/12" \
+  --texto "Nesta semana a turma revisa a notícia sobre a escola e entrega o trabalho na sexta-feira."
+# No semanal, a gramática aceita até 90/135 caracteres e o código corta em 60/90 (limite da professora):
+# `aparados` lista os campos cortados, `output_final` traz o texto final e o stderr traz um aviso.
+# `no_teto` lista campos que bateram no teto da gramática (corte do modelo). As duas taxas são métricas a acompanhar:
+# o primeiro teste real (2B Q4_0) já passou do limite de 60 no `desdobramentos`.
+
 # 4. na VPS: derrubar o servidor (não disputar CPU com os benchmarks)
 tmux kill-session -t server
 ```

@@ -94,7 +94,10 @@ llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do 
 `schemas/plano-unidade-neopolis.schema.json`: até 3 habilidades (códigos; descrição vem do banco) e 6 textos de
 ~230 caracteres (especificações, metodologia, atividades/avaliações, recursos didáticos, referências, registro de
 adaptação). Turma e etapa vêm do formulário. **UX:** a professora escreve em texto livre e o modelo gera o plano;
-ela não preenche campo por campo. Um arquivo por modelo; o **segundo modelo é o plano semanal** (campos recebidos em 2026-12-01; falta o design/schema). Não inventar campos.
+ela não preenche campo por campo. Um arquivo por modelo; o **segundo modelo é o plano semanal `plano-semanal-penedo`** (`schemas/plano-semanal-penedo.schema.json`: período e turma
+vêm do formulário; o modelo gera habilidades, desdobramentos didático-pedagógicos (limite 60) e resultado da
+avaliação (limite 90), sem campo de status; a gramática aceita 90/135 e o código corta no limite). Design: `docs/superpowers/specs/2026-12-01-modelo-plano-semanal-penedo-design.md`.
+Não inventar campos.
 Design: `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`.
 
 ## 7. Logs (obrigatório: são os dados da fase 2)
@@ -168,7 +171,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 
 ## 11. Pendências (dependem do autor ou da professora)
 
-- [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
+- [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo: semanal Penedo, 2026-12-01).
 - [x] Definição de `difficulty`: esforço de uso (decidido em 2026-11-26).
 - [x] Consentimento da professora para uso anônimo das avaliações em pesquisa futura: obtido por escrito e verbalmente (informado pelo autor em 2026-12-01; o documento fica com o autor, fora do repositório).
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
