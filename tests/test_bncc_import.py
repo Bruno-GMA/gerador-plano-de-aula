@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from plano.bncc import build_db, extract
+from plano.bncc import blob_sha1, build_db, extract, ler_versao
 
 FIXTURE = {
     "dados": [
@@ -103,6 +103,42 @@ class BuildDbTest(unittest.TestCase):
             finally:
                 con.close()
             self.assertEqual(n, 2)
+
+
+class VersaoTest(unittest.TestCase):
+    def banco(self, d, versao=None):
+        import json
+
+        src = Path(d) / "ef.json"
+        src.write_text(json.dumps(FIXTURE), encoding="utf-8")
+        db = Path(d) / "bncc.sqlite"
+        build_db(src, db, versao=versao)
+        return db
+
+    def test_blob_sha1_igual_ao_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            arq = Path(d) / "a.txt"
+            arq.write_bytes(b"abc\n")
+            self.assertEqual(blob_sha1(arq), "8baef1b4abc478178b004d62031cf7fe6db6f903")
+
+    def test_meta_com_versao(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(ler_versao(self.banco(d, "dados-2026.08")), "dados-2026.08")
+
+    def test_meta_sem_versao_usa_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            v = ler_versao(self.banco(d))
+            self.assertEqual(len(v), 12)
+            int(v, 16)
+
+    def test_banco_sem_meta(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = Path(d) / "velho.sqlite"
+            con = sqlite3.connect(db)
+            con.execute("CREATE TABLE habilidade (codigo TEXT)")
+            con.commit()
+            con.close()
+            self.assertIsNone(ler_versao(db))
 
 
 if __name__ == "__main__":

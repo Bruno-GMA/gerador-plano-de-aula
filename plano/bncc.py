@@ -6,6 +6,7 @@ também para o 6º e 7º (`anos` = [6, 7, 8, 9]), por isso entram. Só o documen
     python3 -m plano.bncc --json <ef.json do bncc-dados> --db data/bncc.sqlite
 """
 import argparse
+import hashlib
 import json
 import sqlite3
 import sys
@@ -94,8 +95,29 @@ def extract(data) -> list[dict]:
     return saida
 
 
-def build_db(json_path: Path, db_path: Path) -> int:
-    """Recria a tabela `habilidade` a partir do JSON. Reimportar não duplica linhas."""
+def blob_sha1(caminho: Path) -> str:
+    """Hash de blob do git (`git hash-object`): identifica a versão exata do arquivo do dataset."""
+    conteudo = Path(caminho).read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(conteudo) + conteudo).hexdigest()
+
+
+def ler_versao(db_path: Path) -> str | None:
+    """Versão do dataset do banco: `versao` se gravada, senão os 12 primeiros caracteres do hash do JSON."""
+    con = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        meta = dict(con.execute("SELECT chave, valor FROM meta").fetchall())
+    except sqlite3.OperationalError:
+        return None
+    finally:
+        con.close()
+    if meta.get("versao"):
+        return meta["versao"]
+    blob = meta.get("json_blob_sha1")
+    return blob[:12] if blob else None
+
+
+def build_db(json_path: Path, db_path: Path, versao: str | None = None) -> int:
+    """Recria as tabelas `habilidade` e `meta` a partir do JSON. Reimportar não duplica linhas."""
     data = json.loads(Path(json_path).read_text(encoding="utf-8"))
     linhas = extract(data)
     db_path = Path(db_path)
@@ -109,6 +131,12 @@ def build_db(json_path: Path, db_path: Path) -> int:
             ":campo_de_atuacao, :objeto_de_conhecimento, :descricao_oficial, :vigencia, :documento)",
             linhas,
         )
+        con.execute("DROP TABLE IF EXISTS meta")
+        con.execute("CREATE TABLE meta (chave TEXT PRIMARY KEY, valor TEXT)")
+        meta = {"json_blob_sha1": blob_sha1(json_path)}
+        if versao:
+            meta["versao"] = versao
+        con.executemany("INSERT INTO meta VALUES (?, ?)", meta.items())
         con.commit()
     finally:
         con.close()
@@ -119,8 +147,9 @@ def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="plano.bncc")
     p.add_argument("--json", type=Path, required=True)
     p.add_argument("--db", type=Path, required=True)
+    p.add_argument("--versao", help="rótulo da versão do dataset, ex.: dados-2026.08")
     args = p.parse_args(argv)
-    n = build_db(args.json, args.db)
+    n = build_db(args.json, args.db, versao=args.versao)
     print(f"{n} habilidades gravadas em {args.db}")
     return 0 if n else 1
 
