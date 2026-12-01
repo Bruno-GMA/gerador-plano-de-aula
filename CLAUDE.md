@@ -94,7 +94,7 @@ llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do 
 `schemas/plano-unidade-neopolis.schema.json`: até 3 habilidades (códigos; descrição vem do banco) e 6 textos de
 ~230 caracteres (especificações, metodologia, atividades/avaliações, recursos didáticos, referências, registro de
 adaptação). Turma e etapa vêm do formulário. **UX:** a professora escreve em texto livre e o modelo gera o plano;
-ela não preenche campo por campo. Um arquivo por modelo; **um segundo modelo virá**. Não inventar campos.
+ela não preenche campo por campo. Um arquivo por modelo; o **segundo modelo é o plano semanal** (campos recebidos em 2026-12-01; falta o design/schema). Não inventar campos.
 Design: `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`.
 
 ## 7. Logs (obrigatório: são os dados da fase 2)
@@ -170,9 +170,10 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 
 - [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
 - [x] Definição de `difficulty`: esforço de uso (decidido em 2026-11-26).
-- [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
+- [x] Consentimento da professora para uso anônimo das avaliações em pesquisa futura: obtido por escrito e verbalmente (informado pelo autor em 2026-12-01; o documento fica com o autor, fora do repositório).
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
 - [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
+- [x] Amostra de 20 habilidades da BNCC conferida contra o PDF do MEC pelo autor (2026-12-01; `docs/bncc/conferencia-amostra.md`).
 - [x] Verificar a licença do dataset bncc-dados (2026-11-26): os **dados** (`dados/`) são **CC BY 4.0**; o **código** do
       pipeline é MIT (é o que o GitHub mostra no cabeçalho). Uso comercial e adaptação permitidos, **com atribuição**:
       "bncc.dev (mantido pela Profy)" com link para https://github.com/bncc-dev/bncc-dados. Nossa cópia = versão
