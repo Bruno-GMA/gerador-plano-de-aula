@@ -1,7 +1,14 @@
 import json
 import unittest
 
-from plano.template import TEMPLATES_DIR, clean_codes, field_lengths, load_template, request_schema
+from plano.template import (
+    TEMPLATES_DIR,
+    alvo_por_campo,
+    clean_codes,
+    field_lengths,
+    load_template,
+    request_schema,
+)
 
 TEXTOS = {
     "especificacoes",
@@ -54,6 +61,27 @@ class TemplateTest(unittest.TestCase):
 
     def test_field_lengths_todos_campos_texto(self):
         self.assertEqual(set(field_lengths({}, self.t)), TEXTOS)
+
+
+class AlvoPorCampoTest(unittest.TestCase):
+    def test_alvo_por_campo_inteiro(self):
+        t = load_template(TEMPLATES_DIR / "plano-unidade-neopolis.schema.json")
+        self.assertEqual(alvo_por_campo(t), {campo: 230 for campo in TEXTOS})
+
+    def test_alvo_por_campo_dict(self):
+        t = {
+            "x-template": {"alvo_caracteres": {"a": 5, "b": 7}},
+            "properties": {"habilidades": {"type": "array"}, "a": {"type": "string"}, "b": {"type": "string"}},
+        }
+        self.assertEqual(alvo_por_campo(t), {"a": 5, "b": 7})
+
+    def test_alvo_por_campo_dict_incompleto(self):
+        t = {
+            "x-template": {"alvo_caracteres": {"a": 5}},
+            "properties": {"a": {"type": "string"}, "b": {"type": "string"}},
+        }
+        with self.assertRaises(ValueError):
+            alvo_por_campo(t)
 
 
 if __name__ == "__main__":

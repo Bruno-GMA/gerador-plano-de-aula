@@ -8,6 +8,8 @@ from pathlib import Path
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "schemas"
 
+ENTRADA_ROTULOS = {"turma": "Turma", "etapa": "Etapa", "periodo": "Período"}
+
 
 def load_template(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -44,3 +46,15 @@ def field_lengths(output: dict, template: dict) -> dict[str, int]:
         for name, prop in template["properties"].items()
         if prop.get("type") == "string"
     }
+
+
+def alvo_por_campo(template: dict) -> dict[str, int]:
+    """Alvo de caracteres de cada campo de texto: um inteiro para todos, ou um dict por campo."""
+    alvo = template["x-template"]["alvo_caracteres"]
+    campos = [n for n, prop in template["properties"].items() if prop.get("type") == "string"]
+    if isinstance(alvo, int):
+        return {n: alvo for n in campos}
+    faltam = [n for n in campos if n not in alvo]
+    if faltam:
+        raise ValueError(f"alvo_caracteres sem campo {faltam[0]}")
+    return {n: alvo[n] for n in campos}

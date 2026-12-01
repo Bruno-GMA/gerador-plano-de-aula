@@ -4,8 +4,16 @@
     "descricao": "Plano de Unidade (bimestre) da rede municipal de Neópolis/SE. Ver docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md",
     "tipo": "Unidade",
     "componente": "Língua Portuguesa",
-    "turmas": ["6º ano", "7º ano"],
-    "etapas": ["1º bimestre", "2º bimestre", "3º bimestre", "4º bimestre"],
+    "turmas": [
+      "6º ano",
+      "7º ano"
+    ],
+    "etapas": [
+      "1º bimestre",
+      "2º bimestre",
+      "3º bimestre",
+      "4º bimestre"
+    ],
     "alvo_caracteres": 230,
     "rotulos": {
       "habilidades": "Habilidades",
@@ -15,22 +23,64 @@
       "recursos_didaticos": "Recursos didáticos",
       "referencias": "Referências",
       "registro_adaptacao": "Registro de adaptação"
+    },
+    "entradas": [
+      "turma",
+      "etapa"
+    ],
+    "prompt_plano": "plano de Unidade (um bimestre inteiro)",
+    "prompt_texto_livre": "Como pensei o bimestre",
+    "descricoes": {
+      "habilidades": "o objetivo geral do plano; escolha as mais ligadas às atividades descritas",
+      "especificacoes": "os pequenos passos para atingir as habilidades",
+      "metodologia": "como as aulas serão conduzidas",
+      "atividades_avaliacoes": "descrição das atividades e avaliações feitas com os alunos",
+      "recursos_didaticos": "materiais e recursos usados nas aulas",
+      "referencias": "textos e fontes usados no planejamento",
+      "registro_adaptacao": "como texto, atividade e jogo serão adaptados ao nível de cada aluno, sem identificar nenhum aluno"
     }
   },
   "type": "object",
   "properties": {
     "habilidades": {
       "type": "array",
-      "items": { "type": "string", "enum": [] },
+      "items": {
+        "type": "string",
+        "enum": []
+      },
       "minItems": 1,
       "maxItems": 3
     },
-    "especificacoes": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "metodologia": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "atividades_avaliacoes": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "recursos_didaticos": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "referencias": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "registro_adaptacao": { "type": "string", "minLength": 1, "maxLength": 300 }
+    "especificacoes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "metodologia": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "atividades_avaliacoes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "recursos_didaticos": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "referencias": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "registro_adaptacao": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
   },
   "required": [
     "habilidades",
