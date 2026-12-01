@@ -130,10 +130,11 @@ class AvaliarTest(unittest.TestCase):
         self.assertEqual(self.ler(), (None, None, None))
 
     def test_main_avaliar_ok(self):
-        codigo = main(
-            ["avaliar", "--db", str(self.db), "--id", str(self.id), "--usavel", "sim", "--dificuldade", "1",
-             "--comentario", "usou direto"]
-        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            codigo = main(
+                ["avaliar", "--db", str(self.db), "--id", str(self.id), "--usavel", "sim", "--dificuldade", "1",
+                 "--comentario", "usou direto"]
+            )
         self.assertEqual(codigo, 0)
         self.assertEqual(self.ler(), (1, 1, "usou direto"))
 
