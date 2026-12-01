@@ -1,6 +1,7 @@
 # Conferência da BNCC: amostra de 20 habilidades
 
 Amostra tirada de `data/bncc.sqlite`, importado de [bncc-dados](https://github.com/bncc-dev/bncc-dados) (bncc.dev, mantido pela Profy; dados sob CC BY 4.0; versão `dados-2026.08`), a cada 6 habilidades das 120 do recorte.
+**Conferida pelo autor contra o PDF em 2026-12-01** (relato do autor; as caixas abaixo não foram marcadas uma a uma).
 Conferir cada linha contra o PDF oficial do MEC (`Base-Nacional-Comum-Curricular-BNCC.pdf`, página indicada na fonte).
 
 | # | código | ano | conforme o PDF? | observação |

@@ -27,7 +27,7 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 - [x] Decidir: Pay As You Go (com budget e alerta em R$ 0,01) **ou** só a carga agendada.
       **Decidido em 2026-11-26: carga agendada** (timer habilitado; PAYG não adotado por ora).
       Esta decisão é do autor; confirmar na doc oficial se PAYG evita a recuperação.
-- [ ] Criar alarme no OCI Monitoring (CPU e memória baixas) com aviso por e-mail; ficar atento
+- [x] Criar alarme no OCI Monitoring (CPU e memória baixas) com aviso por e-mail (criado pelo autor, informado em 2026-12-01); ficar atento
       aos e-mails da Oracle sobre instância ociosa.
 - [ ] Medir no console da OCI quanto a utilização sobe nas execuções do timer (anotar aqui): ______
 - [ ] Backup: rodar `scripts/pull-results.sh` semanalmente (ou cron local).
