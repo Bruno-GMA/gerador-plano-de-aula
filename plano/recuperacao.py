@@ -27,7 +27,22 @@ STOPWORDS = frozenset(
     """.lower().split()
 )
 
-_PLURAIS = (("oes", "ao"), ("aes", "ao"), ("ais", "al"), ("eis", "el"), ("res", "r"), ("ns", "m"), ("s", ""))
+# (terminação, troca, tamanho mínimo da palavra). Conferido contra o vocabulário do dataset (dados-2026.08): cada
+# par singular/plural que aparece nele cai no mesmo token. A primeira regra que casar vale.
+_PLURAIS = (
+    ("oes", "ao", 5),
+    ("aes", "ao", 5),
+    ("ais", "al", 5),
+    ("eis", "el", 5),
+    ("zes", "z", 5),
+    ("ores", "or", 5),
+    ("ares", "ar", 5),
+    ("eres", "er", 5),
+    ("ns", "m", 4),
+    ("s", "", 4),
+)
+# único plural em -ais do dataset cujo singular não termina em -al
+_EXCECOES = {"haicais": "haicai"}
 
 
 class SemCandidatas(ValueError):
@@ -39,10 +54,11 @@ def _sem_acento(texto: str) -> str:
 
 
 def _singular(palavra: str) -> str:
-    if len(palavra) > 4:
-        for fim, troca in _PLURAIS:
-            if palavra.endswith(fim):
-                return palavra[: len(palavra) - len(fim)] + troca
+    if palavra in _EXCECOES:
+        return _EXCECOES[palavra]
+    for fim, troca, minimo in _PLURAIS:
+        if len(palavra) >= minimo and palavra.endswith(fim):
+            return palavra[: len(palavra) - len(fim)] + troca
     return palavra
 
 
@@ -52,7 +68,9 @@ def tokens(texto: str) -> list[str]:
     for palavra in re.findall(r"[a-z0-9]+", _sem_acento(texto)):
         if len(palavra) < 3 or palavra in STOPWORDS:
             continue
-        saida.append(_singular(palavra))
+        singular = _singular(palavra)
+        if singular not in STOPWORDS:
+            saida.append(singular)
     return saida
 
 
@@ -94,7 +112,8 @@ class Indice:
 
     @classmethod
     def desde_db(cls, db_path: Path) -> "Indice":
-        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        # as_uri() escapa '#', '?', '%' e espaços; sem isso o sqlite pode abrir (e criar) outro arquivo
+        con = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
         try:
             linhas = con.execute(
                 "SELECT codigo, ano, descricao_oficial, pratica_de_linguagem, campo_de_atuacao, "
@@ -155,7 +174,12 @@ def main(argv: list[str]) -> int:
     p.add_argument("--saida", type=Path, help="grava {codigo: descricao_oficial} (formato do --candidatas do plano.smoke)")
     args = p.parse_args(argv)
     try:
-        candidatas = Indice.desde_db(args.db).candidatas(args.texto, args.turma, args.k)
+        indice = Indice.desde_db(args.db)
+    except (sqlite3.Error, OSError) as e:
+        print(f"erro ao abrir o banco {args.db}: {e}", file=sys.stderr)
+        return 3
+    try:
+        candidatas = indice.candidatas(args.texto, args.turma, args.k)
     except SemCandidatas as e:
         print(f"{e}. Descreva um pouco mais (gênero textual, atividades, o que os alunos vão fazer).", file=sys.stderr)
         return 1

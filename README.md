@@ -153,7 +153,8 @@ python3 -m plano.avaliar_recuperacao --db data/bncc.sqlite --exemplos exemplos.j
 
 `exemplos.json` é uma lista de `{"texto": "...", "turma": "6º ano", "codigos": ["EF67LP09", ...]}`. O gabarito precisa
 vir da professora (textos reais, sem nome de aluno): sem ele não se afirma que as candidatas são pertinentes. Sem nenhum
-casamento, `plano.recuperacao` sai com código 1 e pede mais detalhes.
+casamento, `plano.recuperacao` sai com código 1 e pede mais detalhes; código 2 = turma ou exemplos inválidos; código 3 =
+banco ou arquivo ilegível.
 
 ## Timer noturno (manter a VPS ativa)
 

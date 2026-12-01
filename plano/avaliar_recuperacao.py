@@ -7,6 +7,7 @@ professora escolheria>]}. O gabarito precisa vir da professora (sem nome de alun
 """
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -24,6 +25,9 @@ def validar_exemplos(indice: Indice, exemplos: list[dict]) -> None:
         codigos = ex.get("codigos") or []
         if not codigos:
             raise ValueError(f"exemplo {i}: sem códigos esperados")
+        repetidos = sorted({c for c in codigos if codigos.count(c) > 1})
+        if repetidos:
+            raise ValueError(f"exemplo {i}: códigos repetidos: {', '.join(repetidos)}")
         validos = indice.codigos_do_ano(ano)
         desconhecidos = [c for c in codigos if c not in validos]
         if desconhecidos:
@@ -68,8 +72,15 @@ def main(argv: list[str]) -> int:
     p.add_argument("--k", type=int, nargs="+", default=[5, 8])
     args = p.parse_args(argv)
 
-    indice = Indice.desde_db(args.db)
-    exemplos = json.loads(args.exemplos.read_text(encoding="utf-8"))
+    try:
+        indice = Indice.desde_db(args.db)
+        exemplos = json.loads(args.exemplos.read_text(encoding="utf-8"))
+    except (sqlite3.Error, OSError) as e:
+        print(f"erro ao ler o banco ou os exemplos: {e}", file=sys.stderr)
+        return 3
+    except ValueError as e:  # JSON mal formado
+        print(f"erro: exemplos inválidos: {e}", file=sys.stderr)
+        return 2
     try:
         validar_exemplos(indice, exemplos)
         r = avaliar(indice, exemplos, args.k)

@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -93,6 +94,12 @@ class ValidarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validar_exemplos(self.indice, [{"texto": "notícia", "turma": "9º ano", "codigos": ["EF06LP02"]}])
 
+    def test_validar_codigos_repetidos(self):
+        ex = {"texto": "notícia", "turma": "6º ano", "codigos": ["EF06LP02", "EF06LP02"]}
+        with self.assertRaises(ValueError) as cm:
+            validar_exemplos(self.indice, [ex])
+        self.assertIn("repetidos", str(cm.exception))
+
     def test_exemplos_validos_passam(self):
         validar_exemplos(self.indice, [EX1, EX2])
 
@@ -119,6 +126,44 @@ class MainTest(unittest.TestCase):
             db = banco(d)
             ex = Path(d) / "exemplos.json"
             ex.write_text(json.dumps([{"texto": "x", "turma": "6º ano", "codigos": ["EF00LP00"]}]), encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main_avaliar(["--db", str(db), "--exemplos", str(ex)]), 2)
+
+    def test_main_recuperacao_banco_inexistente_sai_com_3(self):
+        with tempfile.TemporaryDirectory() as d:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(
+                    recuperacao.main(["--db", str(Path(d) / "nao-existe.sqlite"), "--turma", "6º ano", "--texto", "notícia"]),
+                    3,
+                )
+
+    def test_main_recuperacao_banco_sem_tabela_sai_com_3(self):
+        with tempfile.TemporaryDirectory() as d:
+            vazio = Path(d) / "vazio.sqlite"
+            sqlite3.connect(vazio).close()
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(
+                    recuperacao.main(["--db", str(vazio), "--turma", "6º ano", "--texto", "notícia"]), 3
+                )
+
+    def test_main_avaliar_banco_inexistente_sai_com_3(self):
+        with tempfile.TemporaryDirectory() as d:
+            ex = Path(d) / "exemplos.json"
+            ex.write_text("[]", encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main_avaliar(["--db", str(Path(d) / "x.sqlite"), "--exemplos", str(ex)]), 3)
+
+    def test_main_avaliar_arquivo_de_exemplos_inexistente_sai_com_3(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = banco(d)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main_avaliar(["--db", str(db), "--exemplos", str(Path(d) / "nada.json")]), 3)
+
+    def test_main_avaliar_json_invalido_sai_com_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            db = banco(d)
+            ex = Path(d) / "exemplos.json"
+            ex.write_text("{nao e json", encoding="utf-8")
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main_avaliar(["--db", str(db), "--exemplos", str(ex)]), 2)
 

@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,6 +35,27 @@ class TokensTest(unittest.TestCase):
         self.assertEqual(tokens("relações"), ["relacao"])
         self.assertEqual(tokens("contos"), ["conto"])
         self.assertEqual(tokens("flores"), ["flor"])
+
+    def test_tokens_plural_de_palavras_reais_da_bncc(self):
+        # pares singular/plural que aparecem no dataset e precisam dar o mesmo token
+        pares = [
+            ("cartaz", "cartazes"), ("voz", "vozes"), ("uso", "usos"), ("lei", "leis"), ("livre", "livres"),
+            ("jornal", "jornais"), ("haicai", "haicais"), ("imagem", "imagens"), ("papel", "papeis"),
+            ("escolar", "escolares"), ("mestre", "mestres"), ("item", "itens"), ("real", "reais"),
+        ]
+        for singular, plural in pares:
+            with self.subTest(par=(singular, plural)):
+                self.assertEqual(tokens(singular), tokens(plural))
+                self.assertTrue(tokens(singular))
+
+    def test_stopword_no_plural_tambem_sai(self):
+        self.assertEqual(tokens("bimestres semanas turmas"), [])
+
+    def test_consulta_no_singular_acha_texto_no_plural(self):
+        indice = Indice([Habilidade("EF69LP90", frozenset({6}), "Criar haicais, cartazes e vozes de personagens.")])
+        for consulta in ("haicai", "cartaz", "voz", "personagem"):
+            with self.subTest(consulta=consulta):
+                self.assertEqual(codigos(indice.candidatas(consulta, "6º ano")), ["EF69LP90"])
 
 
 class AnoDaTurmaTest(unittest.TestCase):
@@ -103,6 +125,18 @@ class CandidatasTest(unittest.TestCase):
 
 
 class DesdeDbTest(unittest.TestCase):
+    def test_caminho_com_caracteres_especiais_nao_cria_arquivo_extra(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            pasta = "a#b?c%41 d"
+            src = Path(raiz) / "ef.json"
+            src.write_text(json.dumps(FIXTURE), encoding="utf-8")
+            db = Path(raiz) / pasta / "bncc.sqlite"
+            build_db(src, db)
+            antes = sorted(os.listdir(raiz))
+            r = Indice.desde_db(db).candidatas("campo jornalístico", "6º ano")
+            self.assertIn("EF06LP01", codigos(r))
+            self.assertEqual(sorted(os.listdir(raiz)), antes)
+
     def test_desde_db_e_contexto_entra_na_busca(self):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "ef.json"
