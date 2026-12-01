@@ -36,7 +36,8 @@ Toda decisão técnica deve preservar a capacidade de medir: **tempo, qualidade 
 - CPU provavelmente Neoverse N1: NEON + dotprod; **i8mm/SVE provavelmente ausentes**. Confirme com `lscpu` e registre.
 - Inferência é limitada pela largura de banda de memória e pelos 2 núcleos. **O processamento do prompt também é lento
   em CPU**: mantenha os prompts curtos (o RAG aumenta o prompt).
-- **Não fazer build do Next.js na VPS.** Build no GitHub Actions → imagem Docker **arm64** → deploy.
+- **Não fazer build do Next.js na VPS.** Build no GitHub Actions → imagem Docker **arm64** no GHCR → o Easypanel
+  só puxa a imagem (fonte "Docker Image", com tag imutável; nunca a fonte que compila a partir do GitHub).
 - Swap desativado durante os benchmarks (para não contaminar as medições).
 
 ## 4. Stack (fase 1)
@@ -46,12 +47,24 @@ Next.js (front + rotas de API, TypeScript)
    ├─ SQLite: BNCC filtrada (Língua Portuguesa: EF06LP, EF07LP, EF67LP, EF69LP)
    ├─ SQLite: tabela de logs de geração e avaliação (§7)
    └─ llama-server (llama.cpp), API compatível com OpenAI, com gramática/JSON schema
-Docker Compose orquestrando tudo. Reverse proxy com HTTPS (Caddy é uma opção simples).
+Easypanel (Docker Swarm + Traefik) publica o Next.js: domínio, HTTPS e Basic Auth.
+llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do benchmark.
 ```
+
+- **Easypanel:** gerencia só o app Next.js (imagem arm64 do GHCR). A imagem oficial `easypanel/easypanel` tem
+  versão arm64 (conferido no Docker Hub em 2026-11-26). Requisitos da doc: Ubuntu, ≥ 2 GB de RAM, portas 80/443 livres.
+- **llama-server nativo, não em contêiner:** o binário compilado na VPS com `-DGGML_NATIVE=ON` é otimizado para o
+  Neoverse-N1 e é o que o benchmark mede; uma imagem compilada no CI não teria isso. Escuta só em interface interna
+  (alcançável pelo contêiner do app), **nunca em porta pública**.
+- Benchmark, timers e llama.cpp continuam no host (`/srv/gerador`, `/opt/llama.cpp`), fora do Easypanel.
+- O Easypanel/Swarm/Traefik consome RAM/CPU o tempo todo: registrar em `docs/vps/ambiente.md` e considerar ao
+  comparar benchmarks de antes e depois da instalação.
 
 - **Sem Nest.js e sem FastAPI na fase 1.** O FastAPI pode entrar na fase 2, para scripts de avaliação em Python.
 - llama.cpp compilado nativamente em aarch64 (`-DGGML_NATIVE=ON`). **Registrar o commit/build** em todo log.
 - Autenticação simples (a usuária é uma só), mas nada de endpoint aberto na internet sem proteção.
+  O Basic Auth do Easypanel (aba Security do app) protege o domínio; a doc avisa que ele não substitui
+  autorização na aplicação, então as rotas de API também devem exigir a sessão/credencial.
 
 ## 5. Dados da BNCC
 
@@ -101,7 +114,7 @@ Cada geração grava uma linha com:
 | `field_lengths` (JSON) | Medir o respeito ao alvo de ~230 caracteres por campo |
 | `usable` (bool), `difficulty` (1–5), `comment` (texto opcional) | Avaliação da professora |
 
-- **Pendente:** definir se `difficulty` mede (a) a adequação do plano ao ano dos alunos ou (b) o esforço dela para usar o plano.
+- `difficulty` (1–5) mede **o esforço de uso** da professora para usar o plano (decidido em 2026-11-26), não a adequação ao ano.
 - Logs de aplicação/servidor **não devem** guardar o texto dos prompts fora dessa tabela.
 - Exportar para CSV com um comando (para análise posterior).
 
@@ -138,7 +151,8 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
    porque memória mapeada por `mmap` pode não contar como uso). **Medir** como a métrica de memória da OCI responde.
 4. **Monitoramento:** alarme no OCI Monitoring para CPU/memória baixas + aviso por e-mail.
    Atenção também aos e-mails da Oracle de "idle instance".
-5. **Plano de recuperação:** toda a infraestrutura reproduzível (Docker Compose + script de setup + `.env.example`).
+5. **Plano de recuperação:** toda a infraestrutura reproduzível (script de setup + instalação do Easypanel +
+   configuração do app documentada no README + `.env.example`).
    Backup periódico do SQLite (logs e avaliações) **fora da VPS**.
    Recriar uma instância A1 pode falhar por "Out of capacity", então o backup dos dados é o que realmente importa.
 
@@ -155,11 +169,18 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 ## 11. Pendências (dependem do autor ou da professora)
 
 - [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
-- [ ] Definição de `difficulty`: (a) adequação ao ano ou (b) esforço de uso.
+- [x] Definição de `difficulty`: esforço de uso (decidido em 2026-11-26).
 - [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
-- [ ] Confirmar `lscpu` (extensões da CPU) e a região da VPS.
-- [ ] Decidir a estratégia anti-recuperação (§9): Pay As You Go ou carga útil agendada.
-- [ ] Verificar a licença do dataset bncc-dados.
+- [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
+- [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
+- [x] Verificar a licença do dataset bncc-dados (2026-11-26): os **dados** (`dados/`) são **CC BY 4.0**; o **código** do
+      pipeline é MIT (é o que o GitHub mostra no cabeçalho). Uso comercial e adaptação permitidos, **com atribuição**:
+      "bncc.dev (mantido pela Profy)" com link para https://github.com/bncc-dev/bncc-dados. Nossa cópia = versão
+      `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`, DOI 10.5281/zenodo.21625233.
+- [ ] Atribuição do bncc-dados (CC BY 4.0): colocar o crédito no rodapé/"Sobre" da aplicação e no README; citar o
+      dataset (`CITATION.cff` deles) no artigo da fase 2.
+- [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
+      é gratuito para apps (a doc não confirma; o "Custom Service Domain" coringa é pago). Senão, usar domínio próprio.
 
 ## 12. Ordem de execução sugerida
 
@@ -168,5 +189,6 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 3. Importação e validação da BNCC (§5).
 4. Schema provisório + pipeline (§6) com logs (§7).
 5. Front em Next.js com streaming da tabela e formulário de avaliação (usável e dificuldade).
-6. Deploy via CI (imagem arm64) + HTTPS + autenticação.
+6. Deploy: CI gera imagem arm64 no GHCR → app no Easypanel (domínio + HTTPS + Basic Auth); llama-server como
+   serviço systemd no host. Liberar 80/443 na Security List da OCI e no iptables do Ubuntu (imagens da Oracle bloqueiam).
 7. Uso real por algumas semanas → métricas para o post (tempo médio, % de planos usáveis, custo, N avaliado).
