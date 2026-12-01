@@ -41,15 +41,31 @@ def _walk(node):
             yield from _walk(v)
 
 
-def _linha(h: dict) -> dict:
+def _nomes(data) -> dict[str, str]:
+    """id -> nome legível, de qualquer dict do arquivo com as chaves `id` e `nome` (contextos_organizacao)."""
+    nomes = {}
+    stack = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            if isinstance(node.get("id"), str) and isinstance(node.get("nome"), str):
+                nomes[node["id"]] = node["nome"]
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+    return nomes
+
+
+def _linha(h: dict, nomes: dict[str, str]) -> dict:
     org = h.get("organizacao") or {}
-    campos = org.get("campos_atuacao") or []
-    objetos = h.get("objetos_conhecimento") or []
+    nome = lambda i: nomes.get(i, i)  # noqa: E731 - sem nome no dataset, cai no próprio id
+    campos = [nome(c) for c in org.get("campos_atuacao") or []]
+    objetos = [nome(o) for o in h.get("objetos_conhecimento") or []]
     return {
         "codigo": h["codigo"],
         "ano": ",".join(str(a) for a in h.get("anos", [])),
         "componente": h.get("componente", ""),
-        "pratica_de_linguagem": org.get("pratica_linguagem") or "",
+        "pratica_de_linguagem": nome(org["pratica_linguagem"]) if org.get("pratica_linguagem") else "",
         "campo_de_atuacao": "; ".join(campos),
         "objeto_de_conhecimento": "; ".join(objetos),
         "descricao_oficial": h.get("texto", ""),
@@ -60,6 +76,7 @@ def _linha(h: dict) -> dict:
 
 def extract(data) -> list[dict]:
     """Habilidades do recorte, na ordem em que aparecem no arquivo (uma vez cada)."""
+    nomes = _nomes(data)
     vistos = set()
     saida = []
     for h in _walk(data):
@@ -73,7 +90,7 @@ def extract(data) -> list[dict]:
         if codigo in vistos:
             continue
         vistos.add(codigo)
-        saida.append(_linha(h))
+        saida.append(_linha(h, nomes))
     return saida
 
 
