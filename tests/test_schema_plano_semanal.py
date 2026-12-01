@@ -24,8 +24,9 @@ class SchemaPlanoSemanalTest(unittest.TestCase):
 
     def test_textos_com_teto_da_professora(self):
         p = self.s["properties"]
-        self.assertEqual(p["desdobramentos"], {"type": "string", "minLength": 1, "maxLength": 60})
-        self.assertEqual(p["resultado_avaliacao"], {"type": "string", "minLength": 1, "maxLength": 90})
+        # teto da gramática = 1,5 x o limite da professora (60 e 90); o código corta até o limite
+        self.assertEqual(p["desdobramentos"], {"type": "string", "minLength": 1, "maxLength": 90})
+        self.assertEqual(p["resultado_avaliacao"], {"type": "string", "minLength": 1, "maxLength": 135})
 
     def test_sem_campos_extras(self):
         self.assertIs(self.s["additionalProperties"], False)
@@ -43,6 +44,7 @@ class SchemaPlanoSemanalTest(unittest.TestCase):
         self.assertEqual(t["entradas"], ["turma", "periodo"])
         self.assertNotIn("etapas", t)
         self.assertEqual(t["alvo_caracteres"], {"desdobramentos": 60, "resultado_avaliacao": 90})
+        self.assertEqual(t["limite_rigido"], {"desdobramentos": 60, "resultado_avaliacao": 90})
         self.assertEqual(
             t["rotulos"],
             {

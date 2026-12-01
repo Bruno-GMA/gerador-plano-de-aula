@@ -54,43 +54,75 @@ class CheckOutputSemanalTest(unittest.TestCase):
     def setUp(self):
         self.t = load_template(TEMPLATES_DIR / "plano-semanal-penedo.schema.json")
 
-    def test_semanal_no_limite(self):
-        r = check_output(saida_semanal(["EF06LP01"], "d" * 60), self.t, list(CANDIDATAS))
-        self.assertTrue(r["ok"])
-        self.assertEqual(r["no_teto"], ["desdobramentos"])
+    def checar(self, desdobramentos="Leitura de texto", resultado="Entrega de trabalhos"):
+        return check_output(saida_semanal(["EF06LP01"], desdobramentos, resultado), self.t, list(CANDIDATAS))
 
-    def test_semanal_abaixo_do_limite_nao_sinaliza(self):
-        r = check_output(saida_semanal(["EF06LP01"]), self.t, list(CANDIDATAS))
+    def test_dentro_do_limite_da_professora(self):
+        r = self.checar("d" * 60)
         self.assertTrue(r["ok"])
+        self.assertEqual(r["aparados"], [])
         self.assertEqual(r["no_teto"], [])
+        self.assertEqual(r["output_final"], r["output"])
 
-    def test_semanal_desdobramentos_acima_do_limite(self):
-        r = check_output(saida_semanal(["EF06LP01"], "d" * 61), self.t, list(CANDIDATAS))
-        self.assertFalse(r["ok"])
+    def test_acima_do_limite_e_aparado_nao_reprovado(self):
+        r = self.checar("Leitura de notícia sobre a escola. Produção de notícia para o jornal mural")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["aparados"], ["desdobramentos"])
+        self.assertEqual(r["output_final"]["desdobramentos"], "Leitura de notícia sobre a escola.")
+        self.assertGreater(r["lengths"]["desdobramentos"], 60)
+        self.assertLessEqual(r["lengths_final"]["desdobramentos"], 60)
 
-    def test_semanal_resultado_acima_do_limite(self):
-        r = check_output(saida_semanal(["EF06LP01"], resultado="r" * 91), self.t, list(CANDIDATAS))
-        self.assertFalse(r["ok"])
+    def test_resultado_acima_de_90_e_aparado(self):
+        r = self.checar(resultado="r" * 100)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["aparados"], ["resultado_avaliacao"])
+        self.assertLessEqual(r["lengths_final"]["resultado_avaliacao"], 90)
 
-    def test_semanal_acentos_contam_caracteres(self):
-        r = check_output(saida_semanal(["EF06LP01"], "á" * 60), self.t, list(CANDIDATAS))
+    def test_no_teto_da_gramatica_sinaliza_corte_pelo_modelo(self):
+        r = self.checar("d" * 90, "r" * 135)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["no_teto"], ["desdobramentos", "resultado_avaliacao"])
+
+    def test_acima_do_teto_da_gramatica_reprova(self):
+        self.assertFalse(self.checar("d" * 91)["ok"])
+        self.assertFalse(self.checar(resultado="r" * 136)["ok"])
+
+    def test_acentos_contam_caracteres(self):
+        r = self.checar("á" * 60)
         self.assertTrue(r["ok"])
         self.assertEqual(r["lengths"]["desdobramentos"], 60)
+        self.assertEqual(r["aparados"], [])
+
+    def test_unidade_nao_apara(self):
+        t = load_template(TEMPLATES_DIR / "plano-unidade-neopolis.schema.json")
+        r = check_output(saida(["EF06LP01"], "a" * 250), t, list(CANDIDATAS))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["aparados"], [])
+        self.assertEqual(r["output_final"], r["output"])
 
 
 class AvisosTest(unittest.TestCase):
-    def test_avisa_possivel_corte(self):
-        r = {"ok": True, "no_teto": ["desdobramentos", "resultado_avaliacao"]}
+    def test_avisa_possivel_corte_pela_gramatica(self):
+        r = {"ok": True, "no_teto": ["desdobramentos"], "aparados": [], "lengths": {}, "lengths_final": {}}
         self.assertEqual(
-            avisos(r),
-            [
-                "aviso: possível corte em desdobramentos (tamanho igual ao máximo)",
-                "aviso: possível corte em resultado_avaliacao (tamanho igual ao máximo)",
-            ],
+            avisos(r), ["aviso: possível corte em desdobramentos (tamanho igual ao máximo da gramática)"]
         )
 
-    def test_sem_aviso_quando_nada_no_teto(self):
-        self.assertEqual(avisos({"ok": True, "no_teto": []}), [])
+    def test_avisa_campo_aparado_no_limite_da_professora(self):
+        r = {
+            "ok": True,
+            "no_teto": [],
+            "aparados": ["desdobramentos"],
+            "lengths": {"desdobramentos": 84},
+            "lengths_final": {"desdobramentos": 34},
+        }
+        self.assertEqual(
+            avisos(r), ["aviso: desdobramentos passou do limite e foi cortado de 84 para 34 caracteres"]
+        )
+
+    def test_sem_aviso_quando_nada_a_avisar(self):
+        r = {"ok": True, "no_teto": [], "aparados": [], "lengths": {}, "lengths_final": {}}
+        self.assertEqual(avisos(r), [])
 
     def test_sem_aviso_quando_saida_invalida(self):
         self.assertEqual(avisos({"ok": False, "erro": "JSON inválido"}), [])

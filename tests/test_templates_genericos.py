@@ -43,6 +43,19 @@ class TodosOsModelosTest(unittest.TestCase):
             self.assertTrue(meta["prompt_texto_livre"])
             self.assertTrue(alvo_por_campo(t))
 
+    def test_alvos_e_limites_dentro_do_teto_da_gramatica(self):
+        for _, t in self.cada_modelo():
+            strings = {n: p for n, p in t["properties"].items() if p.get("type") == "string"}
+            alvos = alvo_por_campo(t)
+            self.assertEqual(set(alvos), set(strings))
+            for n, alvo in alvos.items():
+                self.assertLessEqual(alvo, strings[n]["maxLength"], n)
+            limites = t["x-template"].get("limite_rigido", {})
+            self.assertLessEqual(set(limites), set(strings))
+            for n, limite in limites.items():
+                self.assertGreaterEqual(limite, 1, n)
+                self.assertLessEqual(limite, strings[n]["maxLength"], n)
+
 
 if __name__ == "__main__":
     unittest.main()

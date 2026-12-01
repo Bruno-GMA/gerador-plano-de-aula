@@ -17,6 +17,7 @@ from pathlib import Path
 from plano.template import (
     ENTRADA_ROTULOS,
     alvo_por_campo,
+    aparar_campos,
     clean_codes,
     field_lengths,
     load_template,
@@ -77,9 +78,13 @@ def check_output(content: str, template: dict, candidate_codes: list[str]) -> di
     longos = [n for n, tam in lengths.items() if tam > teto[n]]
     if longos:
         problemas.append(f"acima do teto: {longos}")
+    final, aparados = aparar_campos(out, template)
     return {
         "ok": not problemas,
         "erro": "; ".join(problemas),
+        "aparados": aparados,
+        "output_final": final,
+        "lengths_final": field_lengths(final, template),
         "no_teto": [n for n, tam in lengths.items() if tam == teto[n]],
         "codes": clean_codes(raw, candidate_codes),
         "raw_codes": raw,
@@ -89,10 +94,18 @@ def check_output(content: str, template: dict, candidate_codes: list[str]) -> di
 
 
 def avisos(result: dict) -> list[str]:
-    """Avisos para o stderr: campo com tamanho igual ao máximo pode ter sido cortado pela gramática."""
+    """Avisos para o stderr: corte pela gramática (tamanho igual ao máximo) e campo aparado no limite da professora."""
     if not result.get("ok"):
         return []
-    return [f"aviso: possível corte em {n} (tamanho igual ao máximo)" for n in result.get("no_teto", [])]
+    linhas = [
+        f"aviso: possível corte em {n} (tamanho igual ao máximo da gramática)" for n in result.get("no_teto", [])
+    ]
+    for n in result.get("aparados", []):
+        linhas.append(
+            f"aviso: {n} passou do limite e foi cortado de {result['lengths'][n]} "
+            f"para {result['lengths_final'][n]} caracteres"
+        )
+    return linhas
 
 
 def _post(url: str, body: dict) -> dict:

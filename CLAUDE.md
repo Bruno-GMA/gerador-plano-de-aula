@@ -95,8 +95,8 @@ llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do 
 ~230 caracteres (especificações, metodologia, atividades/avaliações, recursos didáticos, referências, registro de
 adaptação). Turma e etapa vêm do formulário. **UX:** a professora escreve em texto livre e o modelo gera o plano;
 ela não preenche campo por campo. Um arquivo por modelo; o **segundo modelo é o plano semanal `plano-semanal-penedo`** (`schemas/plano-semanal-penedo.schema.json`: período e turma
-vêm do formulário; o modelo gera habilidades, desdobramentos didático-pedagógicos (até 60 caracteres) e resultado da
-avaliação (até 90), sem campo de status). Design: `docs/superpowers/specs/2026-12-01-modelo-plano-semanal-penedo-design.md`.
+vêm do formulário; o modelo gera habilidades, desdobramentos didático-pedagógicos (limite 60) e resultado da
+avaliação (limite 90), sem campo de status; a gramática aceita 90/135 e o código corta no limite). Design: `docs/superpowers/specs/2026-12-01-modelo-plano-semanal-penedo-design.md`.
 Não inventar campos.
 Design: `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`.
 

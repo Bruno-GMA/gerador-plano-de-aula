@@ -1,6 +1,6 @@
 # Design: modelo de plano semanal "Penedo"
 
-Data: 2026-12-01. Status: aprovado pelo autor em 2026-12-01. Segundo modelo de plano do projeto; o primeiro é
+Data: 2026-12-01. Status: aprovado pelo autor em 2026-12-01; limites revisados em 2026-12-02 (ver "Revisão dos limites"). Segundo modelo de plano do projeto; o primeiro é
 `plano-unidade-neopolis` (`2026-11-26-modelo-plano-unidade-design.md`, que **continua como está**).
 
 ## Intenção
@@ -57,10 +57,26 @@ prompt (o processamento do prompt é o gargalo medido) e a professora preferiu d
 - **Log (§7):** `template_id` distingue os modelos; `etapa` fica vazia no semanal; entra `periodo` (data inicial e
   final da semana) vazio no plano de Unidade.
 
+## Revisão dos limites (2026-12-02)
+
+O primeiro teste real (2B Q4_0) cortou o `desdobramentos` em 60 caracteres, no meio da frase: o modelo não respeita
+o pedido e, com o teto da gramática igual ao limite, a gramática trunca. Decisão do autor: **teto da gramática maior,
+com corte feito no código.**
+
+- Limite da professora (`x-template.limite_rigido`): `desdobramentos` 60, `resultado_avaliacao` 90. O prompt continua
+  pedindo até 60 e 90 (`alvo_caracteres`).
+- Teto da gramática (`maxLength` do schema) = 1,5 x o limite: **90** e **135** (escolha do implementador; o modelo pode
+  terminar a frase antes de a gramática fechar o texto).
+- `plano.template.aparar_campos` corta o que passou do limite, preferindo a última frase inteira (se ela passar da
+  metade do limite) e senão a última palavra inteira, sem conectivo pendurado ("para", "de", "e"...).
+- O log guarda o texto bruto e o final; `aparados` lista os campos cortados e `no_teto` os campos que ainda bateram no
+  teto da gramática (corte do modelo). As duas taxas são métricas do semanal.
+- O plano de Unidade não muda (alvo 230, teto 300, sem corte no código).
+
 ## Minhas decisões (para o autor conferir)
 
 - Até 3 habilidades por semana; `componente` Língua Portuguesa e turmas 6º/7º ano (o recorte do projeto).
-- Limite da gramática = máximo da professora (60 e 90), com medição de corte no log.
+- (Substituída pela revisão dos limites acima.) Limite da gramática = máximo da professora (60 e 90).
 - Nome das chaves do schema (`desdobramentos`, `resultado_avaliacao`).
 - A UF de Penedo não consta nas informações recebidas, então o nome do modelo não a menciona.
 
