@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from plano.smoke import build_messages, check_output
+from plano.smoke import build_messages, check_output, resolve_entradas
 from plano.template import TEMPLATES_DIR, load_template
 
 CANDIDATAS = {"EF06LP01": "Desc um.", "EF67LP03": "Desc dois.", "EF69LP03": "Desc tres."}
@@ -43,16 +43,99 @@ class CheckOutputTest(unittest.TestCase):
         self.assertFalse(r["ok"])
 
 
+def saida_semanal(habilidades, desdobramentos="Leitura de texto", resultado="Entrega de trabalhos"):
+    return json.dumps(
+        {"habilidades": habilidades, "desdobramentos": desdobramentos, "resultado_avaliacao": resultado},
+        ensure_ascii=False,
+    )
+
+
+class CheckOutputSemanalTest(unittest.TestCase):
+    def setUp(self):
+        self.t = load_template(TEMPLATES_DIR / "plano-semanal-penedo.schema.json")
+
+    def test_semanal_no_limite(self):
+        r = check_output(saida_semanal(["EF06LP01"], "d" * 60), self.t, list(CANDIDATAS))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["no_teto"], ["desdobramentos"])
+
+    def test_semanal_abaixo_do_limite_nao_sinaliza(self):
+        r = check_output(saida_semanal(["EF06LP01"]), self.t, list(CANDIDATAS))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["no_teto"], [])
+
+    def test_semanal_desdobramentos_acima_do_limite(self):
+        r = check_output(saida_semanal(["EF06LP01"], "d" * 61), self.t, list(CANDIDATAS))
+        self.assertFalse(r["ok"])
+
+    def test_semanal_resultado_acima_do_limite(self):
+        r = check_output(saida_semanal(["EF06LP01"], resultado="r" * 91), self.t, list(CANDIDATAS))
+        self.assertFalse(r["ok"])
+
+    def test_semanal_acentos_contam_caracteres(self):
+        r = check_output(saida_semanal(["EF06LP01"], "á" * 60), self.t, list(CANDIDATAS))
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["lengths"]["desdobramentos"], 60)
+
+
+class ResolveEntradasTest(unittest.TestCase):
+    def setUp(self):
+        self.semanal = load_template(TEMPLATES_DIR / "plano-semanal-penedo.schema.json")
+
+    def test_resolve_entradas_falta_periodo(self):
+        with self.assertRaises(ValueError) as cm:
+            resolve_entradas(self.semanal, {"turma": "6º ano", "periodo": None})
+        self.assertIn("periodo", str(cm.exception))
+
+    def test_resolve_entradas_ignora_extras(self):
+        r = resolve_entradas(
+            self.semanal, {"turma": "6º ano", "etapa": "1º bimestre", "periodo": "30/11 a 04/12"}
+        )
+        self.assertEqual(r, {"turma": "6º ano", "periodo": "30/11 a 04/12"})
+        self.assertEqual(list(r), ["turma", "periodo"])
+
+
 class BuildMessagesTest(unittest.TestCase):
-    def test_prompt_tem_candidatas_alvo_e_texto(self):
-        t = load_template(TEMPLATES_DIR / "plano-unidade-neopolis.schema.json")
-        msgs = build_messages(t, CANDIDATAS, "Vou trabalhar notícia.", turma="6º ano", etapa="2º bimestre")
-        tudo = "\n".join(m["content"] for m in msgs)
+    def tudo(self, nome, entradas, texto):
+        t = load_template(TEMPLATES_DIR / nome)
+        msgs = build_messages(t, CANDIDATAS, texto, entradas)
         self.assertEqual([m["role"] for m in msgs], ["system", "user"])
-        self.assertIn("EF67LP03: Desc dois.", tudo)
-        self.assertIn("230", tudo)
-        self.assertIn("Vou trabalhar notícia.", tudo)
-        self.assertIn("2º bimestre", tudo)
+        return "\n".join(m["content"] for m in msgs)
+
+    def test_unidade_prompt(self):
+        tudo = self.tudo(
+            "plano-unidade-neopolis.schema.json",
+            {"turma": "6º ano", "etapa": "2º bimestre"},
+            "Vou trabalhar notícia.",
+        )
+        for esperado in (
+            "montar um plano de Unidade (um bimestre inteiro)",
+            "- Metodologia (até 230 caracteres): como as aulas serão conduzidas",
+            "Turma: 6º ano. Etapa: 2º bimestre.",
+            "Como pensei o bimestre:",
+            "Vou trabalhar notícia.",
+            "EF67LP03: Desc dois.",
+        ):
+            self.assertIn(esperado, tudo)
+        self.assertNotIn("Período", tudo)
+
+    def test_semanal_prompt(self):
+        tudo = self.tudo(
+            "plano-semanal-penedo.schema.json",
+            {"turma": "6º ano", "periodo": "30/11 a 04/12"},
+            "Revisão do texto.",
+        )
+        for esperado in (
+            "montar um plano semanal",
+            "- Desdobramentos didático-pedagógicos (DesDP) (até 60 caracteres): as atividades feitas em sala",
+            "(até 90 caracteres)",
+            "Turma: 6º ano. Período: 30/11 a 04/12.",
+            "Como pensei a semana:",
+            "- Habilidades (escolha de 1 a 3 da lista):",
+        ):
+            self.assertIn(esperado, tudo)
+        self.assertNotIn("bimestre", tudo)
+        self.assertNotIn("Etapa", tudo)
 
 
 if __name__ == "__main__":
