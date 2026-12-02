@@ -15,6 +15,12 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 \
  && rm -rf /var/lib/apt/lists/*
 
+# Roda sem root: o Easypanel não monta bind como somente leitura, então /proc e /tmp do host chegam com escrita.
+# UID/GID = dono de /srv/gerador/data na VPS (ubuntu, 1001:1001), para gravar logs.sqlite.
+ARG APP_UID=1001
+ARG APP_GID=1001
+RUN groupadd -g "$APP_GID" gerador && useradd -u "$APP_UID" -g "$APP_GID" -M -s /usr/sbin/nologin gerador
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
@@ -33,6 +39,7 @@ COPY --from=build /app/web/.next/static ./web/.next/static
 ARG GIT_SHA=""
 RUN if [ -n "$GIT_SHA" ]; then printf '%s\n' "$GIT_SHA" > /app/VERSION; fi
 
+USER gerador
 WORKDIR /app/web
 EXPOSE 3000
 CMD ["node", "server.js"]
