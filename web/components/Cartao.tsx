@@ -132,7 +132,7 @@ export function Cartao({ modelo, estado, celulas, segundos, despachar, onTentarD
                   )}
                 </div>
                 {texto ? <p className="texto">{texto}</p> : <p className="vazio">{vazioDe(campo)}</p>}
-                {texto && (
+                {pronta && texto && (
                   <p className="contagem">
                     <span>{limite ? `${texto.length}/${limite} caracteres` : `${texto.length} caracteres`}</span>
                     {aparado && <span className="cortado">Cortado no limite: confira o fim da frase</span>}

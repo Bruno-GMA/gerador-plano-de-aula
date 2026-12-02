@@ -262,7 +262,7 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   font-size: 0.8125rem;
   color: var(--aco);
   line-height: 1.6;
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 .cortado {
   font-size: 0.75rem;
