@@ -127,6 +127,10 @@ Cada geração grava uma linha com:
   `docs/superpowers/specs/2026-12-02-pipeline-geracao-logs-design.md`. **Só as gerações feitas na VPS contam como
   dado da fase 2** (a coluna `host` separa os testes locais). `extracted_params` fica nulo enquanto a extração (§6.1)
   estiver fora. Backup fora da VPS: `scripts/pull-logs.sh`.
+- **Front (Roteirize, `web/`):** Next.js chama `python3 -m plano.gerar --stream-json --texto-stdin` como subprocesso e
+  `plano.logs avaliar` para a avaliação; o Node nunca abre os SQLite. Design:
+  `docs/superpowers/specs/2026-12-02-front-nextjs-design.md`; produto/visual em `PRODUCT.md` e `.impeccable/`.
+  Desenvolvimento sem modelo: `scripts/dev-web.sh --fake` (logs em `data/logs-dev.sqlite`, não contam).
 
 ## 8. Benchmark inicial (primeira tarefa: decide se o projeto é viável)
 
@@ -188,7 +192,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
       pipeline é MIT (é o que o GitHub mostra no cabeçalho). Uso comercial e adaptação permitidos, **com atribuição**:
       "bncc.dev (mantido pela Profy)" com link para https://github.com/bncc-dev/bncc-dados. Nossa cópia = versão
       `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`, DOI 10.5281/zenodo.21625233.
-- [ ] Atribuição do bncc-dados (CC BY 4.0): colocar o crédito no rodapé/"Sobre" da aplicação e no README; citar o
+- [x] Atribuição do bncc-dados (CC BY 4.0): crédito no rodapé da aplicação e no README (2026-12-02). Falta citar o
       dataset (`CITATION.cff` deles) no artigo da fase 2.
 - [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
       é gratuito para apps (a doc não confirma; o "Custom Service Domain" coringa é pago). Senão, usar domínio próprio.

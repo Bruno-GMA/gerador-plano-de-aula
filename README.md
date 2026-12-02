@@ -10,6 +10,7 @@ Requer Python >= 3.11 (somente biblioteca padrão).
 
 ```
 python3 -m unittest discover -s tests -v
+cd web && npm ci && npm test          # front (Node >= 22)
 ```
 
 ## Setup da VPS
@@ -190,6 +191,35 @@ python3 -m plano.logs exportar --db backup/logs-<data>.sqlite --saida logs.csv
 
 Saída do `plano.gerar`: 0 ok; 1 sem candidatas ou saída inválida (as duas ficam no log); 2 entrada inválida (não
 grava); 3 servidor ou banco inacessível.
+
+## Front (Roteirize)
+
+App Next.js em `web/`: a professora escreve como pensou a aula, o plano aparece campo a campo, cada campo tem um
+botão de copiar e, no fim, ela avalia (usável, esforço 1–5, comentário). O Next.js roda o pipeline Python como
+subprocesso (`python3 -m plano.gerar --stream-json --texto-stdin`; o texto vai pelo stdin, nunca na linha de comando)
+e nunca abre os bancos: a avaliação também passa por `python3 -m plano.logs avaliar`. Design:
+`docs/superpowers/specs/2026-12-02-front-nextjs-design.md`; produto e visual: `PRODUCT.md`.
+
+```
+# sem modelo: llama-server falso (scripts/llama_falso.py) e logs em data/logs-dev.sqlite (não é dado da pesquisa)
+scripts/dev-web.sh --fake            # abre em http://localhost:3000
+
+# com um llama-server de verdade em LLAMA_URL (padrão http://127.0.0.1:8080)
+scripts/dev-web.sh
+```
+
+Variáveis: `.env.example` (no computador, copie para `web/.env.local`). Em `next dev` sem `APP_SENHA` a senha é
+dispensada; em produção, sem `APP_SENHA` tudo responde 500. Todas as rotas exigem Basic Auth com
+`APP_USUARIO`/`APP_SENHA` (as mesmas do Basic Auth do Easypanel). Uma geração por vez (a segunda recebe 409).
+
+Para o deploy (passo 6), o contêiner precisa do `/proc` do host montado só leitura (`PROC_ROOT=/host/proc`), do
+`build-info.json` do llama.cpp, do lock do benchmark, de `/srv/gerador/data/` com escrita e de `GERADOR_HOST`; a
+lista está na spec do front.
+
+## Créditos
+
+Habilidades da BNCC: [bncc.dev (mantido pela Profy)](https://github.com/bncc-dev/bncc-dados), dados sob CC BY 4.0
+(versão `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`).
 
 ## Timer noturno (manter a VPS ativa)
 
