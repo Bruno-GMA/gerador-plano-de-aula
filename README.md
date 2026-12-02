@@ -10,6 +10,7 @@ Requer Python >= 3.11 (somente biblioteca padrão).
 
 ```
 python3 -m unittest discover -s tests -v
+cd web && npm ci && npm test          # front (Node >= 22)
 ```
 
 ## Setup da VPS
@@ -114,14 +115,116 @@ cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
   --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --etapa "2º bimestre" \
   --texto "No bimestre vou trabalhar notícia: leitura de jornais, identificar fato e opinião, e no fim a turma escreve uma notícia sobre a escola."
 
+# 3b. na VPS: plano semanal (Penedo): troca o schema e passa o período em vez da etapa
+cd /srv/gerador/app && python3 -m plano.smoke --url http://127.0.0.1:8080 \
+  --template schemas/plano-semanal-penedo.schema.json \
+  --candidatas plano/exemplos/candidatas-noticia.json --turma "6º ano" --periodo "30/11 a 04/12" \
+  --texto "Nesta semana a turma revisa a notícia sobre a escola e entrega o trabalho na sexta-feira."
+# No semanal, a gramática aceita até 90/135 caracteres e o código corta em 60/90 (limite da professora):
+# `aparados` lista os campos cortados, `output_final` traz o texto final e o stderr traz um aviso.
+# `no_teto` lista campos que bateram no teto da gramática (corte do modelo). As duas taxas são métricas a acompanhar:
+# o primeiro teste real (2B Q4_0) já passou do limite de 60 no `desdobramentos`.
+
 # 4. na VPS: derrubar o servidor (não disputar CPU com os benchmarks)
 tmux kill-session -t server
 ```
 
+## Recuperação das habilidades
+
+Dados da BNCC: [bncc.dev](https://github.com/bncc-dev/bncc-dados) (mantido pela Profy), licença CC BY 4.0, versão
+`dados-2026.08` (commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`). Design em
+`docs/superpowers/specs/2026-12-02-recuperacao-habilidades-design.md`.
+
+```
+# 1. baixar o arquivo do commit fixado (o hash do blob deve ser fd4250a52f2d9e605e612fada873ee478972154e)
+mkdir -p /tmp/bncc && curl -sL -o /tmp/bncc/ef.json \
+  https://raw.githubusercontent.com/bncc-dev/bncc-dados/7f70ff1de33c4a1cc2ed18604a45fa5c4678494f/dados/bncc-2018/ensino-fundamental.json
+git hash-object /tmp/bncc/ef.json
+
+# 2. importar o recorte (120 habilidades de LP do 6º/7º ano) para data/bncc.sqlite (ignorado pelo git)
+python3 -m plano.bncc --json /tmp/bncc/ef.json --db data/bncc.sqlite
+
+# 3. candidatas para um texto livre; --saida grava {codigo: descricao} (aceito por `plano.smoke --candidatas`)
+python3 -m plano.recuperacao --db data/bncc.sqlite --turma "6º ano" -k 8 --saida /tmp/cand.json \
+  --texto "No bimestre vou trabalhar notícia: leitura de jornais e produção de uma notícia sobre a escola."
+
+# 4. medir a pertinência com exemplos rotulados pela professora (recall@k e algum@k)
+python3 -m plano.avaliar_recuperacao --db data/bncc.sqlite --exemplos exemplos.json --k 5 8
+```
+
+`exemplos.json` é uma lista de `{"texto": "...", "turma": "6º ano", "codigos": ["EF67LP09", ...]}`. O gabarito precisa
+vir da professora (textos reais, sem nome de aluno): sem ele não se afirma que as candidatas são pertinentes. Sem nenhum
+casamento, `plano.recuperacao` sai com código 1 e pede mais detalhes; código 2 = turma ou exemplos inválidos; código 3 =
+banco ou arquivo ilegível.
+
+## Pipeline de geração (com logs)
+
+Gera um plano de ponta a ponta e grava uma linha por geração em `logs.sqlite` (CLAUDE.md §6 e §7). Design em
+`docs/superpowers/specs/2026-12-02-pipeline-geracao-logs-design.md`. **Só as gerações feitas na VPS contam como dado
+da fase 2** (tempo, memória e carga são lidos do host do `llama-server`; a coluna `host` separa os testes locais).
+
+```
+# 1. no seu computador: sincronizar o código (grava /srv/gerador/app/VERSION com o commit)
+scripts/sync-code.sh
+
+# 2. na VPS, uma vez (ou ao trocar a versão do dataset): importar a BNCC do commit fixado, com hash conferido
+bash /srv/gerador/app/scripts/importar-bncc.sh
+
+# 3. na VPS: subir o servidor (fora das janelas do benchmark: 03:00–04:40 e 22:00–23:40, horário de Brasília)
+tmux new -d -s server "/opt/llama.cpp/current/bin/llama-server -m /srv/gerador/models/Qwen3.5-2B-Q4_0.gguf \
+  -t 2 -c 4096 -np 1 --host 127.0.0.1 --port 8080 --reasoning-budget 0"
+until curl -sf 127.0.0.1:8080/health; do sleep 2; done
+
+# 4. na VPS: gerar (plano de Unidade com --etapa; semanal com --template plano-semanal-penedo e --periodo)
+cd /srv/gerador/app && python3 -m plano.gerar --template plano-unidade-neopolis --turma "6º ano" \
+  --etapa "2º bimestre" --bncc-db /srv/gerador/data/bncc.sqlite --logs-db /srv/gerador/data/logs.sqlite \
+  --texto "No bimestre vou trabalhar notícia: leitura de jornais, fato e opinião e uma notícia sobre a escola."
+
+# 5. registrar a avaliação da professora (usável; dificuldade = esforço de uso, 1 a 5)
+python3 -m plano.logs avaliar --db /srv/gerador/data/logs.sqlite --id 1 --usavel sim --dificuldade 2 \
+  --comentario "usou com poucos ajustes"
+
+# 6. no seu computador: backup fora da VPS (backup/ não vai para o git) e exportação para CSV
+scripts/pull-logs.sh
+python3 -m plano.logs exportar --db backup/logs-<data>.sqlite --saida logs.csv
+```
+
+Saída do `plano.gerar`: 0 ok; 1 sem candidatas ou saída inválida (as duas ficam no log); 2 entrada inválida (não
+grava); 3 servidor ou banco inacessível.
+
+## Front (Roteirize)
+
+App Next.js em `web/`: a professora escreve como pensou a aula, o plano aparece campo a campo, cada campo tem um
+botão de copiar e, no fim, ela avalia (usável, esforço 1–5, comentário). O Next.js roda o pipeline Python como
+subprocesso (`python3 -m plano.gerar --stream-json --texto-stdin`; o texto vai pelo stdin, nunca na linha de comando)
+e nunca abre os bancos: a avaliação também passa por `python3 -m plano.logs avaliar`. Design:
+`docs/superpowers/specs/2026-12-02-front-nextjs-design.md`; produto e visual: `PRODUCT.md`.
+
+```
+# sem modelo: llama-server falso (scripts/llama_falso.py) e logs em data/logs-dev.sqlite (não é dado da pesquisa)
+scripts/dev-web.sh --fake            # abre em http://localhost:3000
+
+# com um llama-server de verdade em LLAMA_URL (padrão http://127.0.0.1:8080)
+scripts/dev-web.sh
+```
+
+Variáveis: `.env.example` (no computador, copie para `web/.env.local`). Em `next dev` sem `APP_SENHA` a senha é
+dispensada; em produção, sem `APP_SENHA` tudo responde 500. Todas as rotas exigem Basic Auth com
+`APP_USUARIO`/`APP_SENHA` (as mesmas do Basic Auth do Easypanel). Uma geração por vez (a segunda recebe 409).
+
+Para o deploy (passo 6), o contêiner precisa do `/proc` do host montado só leitura (`PROC_ROOT=/host/proc`), do
+`build-info.json` do llama.cpp, do lock do benchmark, de `/srv/gerador/data/` com escrita e de `GERADOR_HOST`; a
+lista está na spec do front.
+
+## Créditos
+
+Habilidades da BNCC: [bncc.dev (mantido pela Profy)](https://github.com/bncc-dev/bncc-dados), dados sob CC BY 4.0
+(versão `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`).
+
 ## Timer noturno (manter a VPS ativa)
 
 O `setup-vps.sh` (rodado a partir do bootstrap, que inclui `deploy/`) instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
-03:00 e 15:00 (America/Sao_Paulo) como carga útil. Detalhes, decisões pendentes (PAYG vs carga
+03:00 e 22:00 (America/Sao_Paulo) como carga útil. Detalhes, decisões pendentes (PAYG vs carga
 agendada) e o checklist de verificação na VPS (ainda não feita): `docs/ops/keepalive.md`.
 Habilite o timer só depois do build do llama.cpp e da primeira execução manual completa ("Reproduzir o benchmark", passo 3):
 

@@ -15,3 +15,9 @@ set +a
 rsync -av --exclude '__pycache__' \
   "$REPO/bench" "$REPO/plano" "$REPO/schemas" "$REPO/scripts" "$REPO/deploy" \
   "$VPS_USER@$VPS_HOST:/srv/gerador/app/"
+
+# versão do código para o log (`app_commit`): a VPS não tem .git
+VERSAO=$(git -C "$REPO" rev-parse HEAD)
+[ -z "$(git -C "$REPO" status --porcelain)" ] || VERSAO="$VERSAO-dirty"
+ssh "$VPS_USER@$VPS_HOST" "printf '%s\n' '$VERSAO' > /srv/gerador/app/VERSION"
+echo "VERSION: $VERSAO"

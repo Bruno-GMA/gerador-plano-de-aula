@@ -94,7 +94,10 @@ llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do 
 `schemas/plano-unidade-neopolis.schema.json`: até 3 habilidades (códigos; descrição vem do banco) e 6 textos de
 ~230 caracteres (especificações, metodologia, atividades/avaliações, recursos didáticos, referências, registro de
 adaptação). Turma e etapa vêm do formulário. **UX:** a professora escreve em texto livre e o modelo gera o plano;
-ela não preenche campo por campo. Um arquivo por modelo; **um segundo modelo virá**. Não inventar campos.
+ela não preenche campo por campo. Um arquivo por modelo; o **segundo modelo é o plano semanal `plano-semanal-penedo`** (`schemas/plano-semanal-penedo.schema.json`: período e turma
+vêm do formulário; o modelo gera habilidades, desdobramentos didático-pedagógicos (limite 60) e resultado da
+avaliação (limite 90), sem campo de status; a gramática aceita 90/135 e o código corta no limite). Design: `docs/superpowers/specs/2026-12-01-modelo-plano-semanal-penedo-design.md`.
+Não inventar campos.
 Design: `docs/superpowers/specs/2026-11-26-modelo-plano-unidade-design.md`.
 
 ## 7. Logs (obrigatório: são os dados da fase 2)
@@ -112,11 +115,22 @@ Cada geração grava uma linha com:
 | `output_json` | Resultado bruto |
 | `template_id`, `turma`, `etapa` | Qual modelo de plano e contexto da geração |
 | `field_lengths` (JSON) | Medir o respeito ao alvo de ~230 caracteres por campo |
+| `status`, `erro` | `ok`, `sem_candidatas`, `saida_invalida`, `erro_servidor` e a mensagem |
+| `periodo`, `raw_codes`, `output_final_json`, `aparados`, `no_teto` | Plano semanal e corte no limite da professora |
+| `host`, `app_commit`, `bncc_versao`, `loadavg_1m`, `bench_em_execucao` | Onde e com que versão rodou; carga da VPS e benchmark noturno |
 | `usable` (bool), `difficulty` (1–5), `comment` (texto opcional) | Avaliação da professora |
 
 - `difficulty` (1–5) mede **o esforço de uso** da professora para usar o plano (decidido em 2026-11-26), não a adequação ao ano.
 - Logs de aplicação/servidor **não devem** guardar o texto dos prompts fora dessa tabela.
-- Exportar para CSV com um comando (para análise posterior).
+- Exportar para CSV com um comando: `python3 -m plano.logs exportar --db ... --saida logs.csv`.
+- Implementado em `plano/pipeline.py` e `plano/logs.py` (`python3 -m plano.gerar`); design em
+  `docs/superpowers/specs/2026-12-02-pipeline-geracao-logs-design.md`. **Só as gerações feitas na VPS contam como
+  dado da fase 2** (a coluna `host` separa os testes locais). `extracted_params` fica nulo enquanto a extração (§6.1)
+  estiver fora. Backup fora da VPS: `scripts/pull-logs.sh`.
+- **Front (Roteirize, `web/`):** Next.js chama `python3 -m plano.gerar --stream-json --texto-stdin` como subprocesso e
+  `plano.logs avaliar` para a avaliação; o Node nunca abre os SQLite. Design:
+  `docs/superpowers/specs/2026-12-02-front-nextjs-design.md`; produto/visual em `PRODUCT.md` e `.impeccable/`.
+  Desenvolvimento sem modelo: `scripts/dev-web.sh --fake` (logs em `data/logs-dev.sqlite`, não contam).
 
 ## 8. Benchmark inicial (primeira tarefa: decide se o projeto é viável)
 
@@ -168,16 +182,17 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 
 ## 11. Pendências (dependem do autor ou da professora)
 
-- [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo pendente).
+- [x] Modelo de plano de aula da professora → schema JSON definitivo (1º modelo: Unidade, 2026-11-26; 2º modelo: semanal Penedo, 2026-12-01).
 - [x] Definição de `difficulty`: esforço de uso (decidido em 2026-11-26).
-- [ ] Termo de consentimento por escrito da professora para uso anônimo das avaliações em pesquisa futura.
+- [x] Consentimento da professora para uso anônimo das avaliações em pesquisa futura: obtido por escrito e verbalmente (informado pelo autor em 2026-12-01; o documento fica com o autor, fora do repositório).
 - [x] Confirmar `lscpu` (extensões da CPU) e a região da VPS (Neoverse-N1, NEON + dotprod, sem i8mm/SVE; `sa-saopaulo-1`; ver `docs/vps/ambiente.md`).
 - [x] Decidir a estratégia anti-recuperação (§9): **carga útil agendada** (`bench-nightly.timer` habilitado em 2026-11-26; PAYG não adotado por ora). Falta medir no console da OCI quanto a utilização sobe (`docs/ops/keepalive.md`).
+- [x] Amostra de 20 habilidades da BNCC conferida contra o PDF do MEC pelo autor (2026-12-01; `docs/bncc/conferencia-amostra.md`).
 - [x] Verificar a licença do dataset bncc-dados (2026-11-26): os **dados** (`dados/`) são **CC BY 4.0**; o **código** do
       pipeline é MIT (é o que o GitHub mostra no cabeçalho). Uso comercial e adaptação permitidos, **com atribuição**:
       "bncc.dev (mantido pela Profy)" com link para https://github.com/bncc-dev/bncc-dados. Nossa cópia = versão
       `dados-2026.08`, commit `7f70ff1de33c4a1cc2ed18604a45fa5c4678494f`, DOI 10.5281/zenodo.21625233.
-- [ ] Atribuição do bncc-dados (CC BY 4.0): colocar o crédito no rodapé/"Sobre" da aplicação e no README; citar o
+- [x] Atribuição do bncc-dados (CC BY 4.0): crédito no rodapé da aplicação e no README (2026-12-02). Falta citar o
       dataset (`CITATION.cff` deles) no artigo da fase 2.
 - [ ] Easypanel: confirmar no painel se o HTTPS é automático (Let's Encrypt) e se o subdomínio `*.easypanel.host`
       é gratuito para apps (a doc não confirma; o "Custom Service Domain" coringa é pago). Senão, usar domínio próprio.
