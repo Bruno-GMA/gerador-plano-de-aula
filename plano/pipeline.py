@@ -121,14 +121,15 @@ def _validar(entrada: Entrada, cfg: Config) -> tuple[dict, dict[str, str]]:
 
 
 def _plano_final(template: dict, entradas: dict[str, str], codigos: list[str], descricoes: dict[str, str],
-                 final: dict) -> dict:
+                 final: dict, aparados: list[str] = ()) -> dict:
+    """`aparado` = o código cortou o campo no limite da professora (a tela avisa: a frase pode ter ficado pela metade)."""
     meta = template["x-template"]
     return {
         "template_id": meta["id"],
         "cabecalho": {ENTRADA_ROTULOS[k]: v for k, v in entradas.items()},
         "habilidades": [{"codigo": c, "descricao_oficial": descricoes[c]} for c in codigos],
         "campos": [
-            {"campo": n, "rotulo": meta["rotulos"][n], "texto": final.get(n, "")}
+            {"campo": n, "rotulo": meta["rotulos"][n], "texto": final.get(n, ""), "aparado": n in aparados}
             for n, p in template["properties"].items()
             if p.get("type") == "string"
         ],
@@ -216,7 +217,7 @@ def gerar(entrada: Entrada, cfg: Config, ao_evento: Callable[[dict], None] | Non
                 raw_codes=check["raw_codes"], chosen_codes=check["codes"], output_final_json=check["output_final"],
                 field_lengths=check["lengths"], aparados=check["aparados"], no_teto=check["no_teto"], status="ok",
             )
-            plano = _plano_final(template, entradas, check["codes"], descricoes, check["output_final"])
+            plano = _plano_final(template, entradas, check["codes"], descricoes, check["output_final"], check["aparados"])
             return Resultado("ok", logs.gravar(con, linha), plano, "", avisos(check))
         for chave, coluna in (("raw_codes", "raw_codes"), ("codes", "chosen_codes"), ("lengths", "field_lengths")):
             if chave in check:

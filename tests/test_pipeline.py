@@ -264,6 +264,16 @@ class EventosTest(unittest.TestCase):
         self.assertEqual(r.status, "sem_candidatas")
         self.assertEqual(eventos, [])
 
+    def test_plano_final_marca_campos_aparados(self):
+        semanal = {"habilidades": ["EF06LP01"], "desdobramentos": "x" * 80, "resultado_avaliacao": "Ok."}
+        with ServidorFalso(trechos_de_conteudo(json.dumps(semanal)), props=PROPS) as srv:
+            r = gerar(self.entrada(template="plano-semanal-penedo", etapa=None, periodo="30/11 a 04/12"),
+                      self.amb.config(srv.url))
+        self.assertEqual(r.status, "ok", r.erro)
+        campos = {c["campo"]: c for c in r.plano["campos"]}
+        self.assertTrue(campos["desdobramentos"]["aparado"])
+        self.assertFalse(campos["resultado_avaliacao"]["aparado"])
+
     def test_config_host_sobrescreve_hostname(self):
         cfg = dataclasses.replace(self.amb.config(porta_fechada()), host="vps-x")
         gerar(self.entrada(), cfg)

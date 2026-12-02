@@ -18,6 +18,7 @@ describe("carregarModelos", () => {
     expect(m.campos[0]).toEqual({ campo: "especificacoes", rotulo: "Especificações" });
     expect(m.rotuloTexto).toBe("Como pensei o bimestre");
     expect(m.rotuloHabilidades).toBe("Habilidades");
+    expect(m.limites).toBeUndefined(); // 230 é alvo, não limite de corte
   });
 
   it("lê o plano semanal de Penedo", () => {
@@ -26,6 +27,7 @@ describe("carregarModelos", () => {
     expect(m.etapas).toBeUndefined();
     expect(m.campos.map((c) => c.campo)).toEqual(["desdobramentos", "resultado_avaliacao"]);
     expect(m.rotuloTexto).toBe("Como pensei a semana");
+    expect(m.limites).toEqual({ desdobramentos: 60, resultado_avaliacao: 90 });
   });
 
   it("ignora schemas sem x-template", () => {

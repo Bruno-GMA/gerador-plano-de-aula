@@ -7,7 +7,7 @@ export type PlanoFinal = {
   template_id: string;
   cabecalho: Record<string, string>;
   habilidades: { codigo: string; descricao_oficial: string }[];
-  campos: { campo: string; rotulo: string; texto: string }[];
+  campos: { campo: string; rotulo: string; texto: string; aparado?: boolean }[];
 };
 
 /** Eventos do NDJSON de `/api/gerar` (ver plano/gerar.py --stream-json). */

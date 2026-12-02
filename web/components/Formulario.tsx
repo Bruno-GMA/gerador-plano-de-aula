@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import type { ModeloPlano } from "@/lib/templates";
 
 export type DadosFormulario = { template: string; turma: string; etapa: string; periodo: string; texto: string };
@@ -10,12 +11,13 @@ type Props = {
   onMudar: (d: DadosFormulario) => void;
   onGerar: () => void;
   ocupado: boolean;
-  segundos: number;
+  /** Já existe um plano pronto na tela: o amarelo fica para o que falta copiar. */
+  temPlano: boolean;
 };
 
 export const TEXTO_MAX = 4000;
 
-export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, segundos }: Props) {
+export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano }: Props) {
   const modelo = modelos.find((m) => m.nome === dados.template) ?? modelos[0];
   const muda = (campo: keyof DadosFormulario) => (ev: { target: { value: string } }) =>
     onMudar({ ...dados, [campo]: ev.target.value });
@@ -47,20 +49,26 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, segundos
       <div className="linha">
         <label className="campo">
           <span>Turma</span>
-          <select value={dados.turma} onChange={muda("turma")} disabled={ocupado}>
-            {modelo.turmas.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <span className="select">
+            <select value={dados.turma} onChange={muda("turma")} disabled={ocupado}>
+              {modelo.turmas.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden size={18} strokeWidth={2.25} />
+          </span>
         </label>
         {modelo.entradas.includes("etapa") && (
           <label className="campo">
             <span>Etapa</span>
-            <select value={dados.etapa} onChange={muda("etapa")} disabled={ocupado}>
-              {modelo.etapas?.map((e) => (
-                <option key={e}>{e}</option>
-              ))}
-            </select>
+            <span className="select">
+              <select value={dados.etapa} onChange={muda("etapa")} disabled={ocupado}>
+                {modelo.etapas?.map((e) => (
+                  <option key={e}>{e}</option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden size={18} strokeWidth={2.25} />
+            </span>
           </label>
         )}
         {modelo.entradas.includes("periodo") && (
@@ -87,14 +95,13 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, segundos
         Não escreva nomes de alunos.
       </p>
 
-      <button type="submit" className="gerar" disabled={!pronto || ocupado} aria-live="polite">
-        {ocupado ? (
-          <>
-            Gerando <span className="relogio">{formatarTempo(segundos)}</span>
-          </>
-        ) : (
-          "Gerar plano"
-        )}
+      <button
+        type="submit"
+        className={temPlano && !ocupado ? "gerar secundario" : "gerar"}
+        disabled={!pronto || ocupado}
+        aria-live="polite"
+      >
+        {ocupado ? "Gerando…" : temPlano ? "Gerar outro plano" : "Gerar plano"}
       </button>
       {ocupado && <p className="nota">Leva cerca de um minuto. Os campos aparecem ao lado conforme ficam prontos.</p>}
     </form>

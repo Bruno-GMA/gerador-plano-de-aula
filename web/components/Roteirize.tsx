@@ -71,11 +71,12 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
     }
   }
 
-  const cabecalho = [
-    dados.turma,
-    modelo.entradas.includes("etapa") ? dados.etapa : dados.periodo.trim(),
-  ];
-  const cabecalhoGerado = estado.plano ? Object.values(estado.plano.cabecalho) : cabecalho;
+  const celulas: [string, string][] = estado.plano
+    ? Object.entries(estado.plano.cabecalho)
+    : [
+        ["Turma", dados.turma],
+        modelo.entradas.includes("etapa") ? ["Etapa", dados.etapa] : ["Período", dados.periodo.trim()],
+      ];
 
   return (
     <div className="pagina">
@@ -90,13 +91,13 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
           onMudar={mudar}
           onGerar={gerar}
           ocupado={ocupado}
-          segundos={segundos}
+          temPlano={estado.fase === "pronta"}
         />
         <div className="coluna-plano">
           <Cartao
             modelo={modelo}
             estado={estado}
-            cabecalho={cabecalhoGerado}
+            celulas={celulas}
             segundos={segundos}
             despachar={despachar}
             onTentarDeNovo={gerar}

@@ -13,6 +13,10 @@ export type ModeloPlano = {
   entradas: Entrada[];
   rotuloTexto: string;
   rotuloHabilidades: string;
+  /** Limite de corte por campo (plano semanal: o código corta no limite da professora). */
+  limites?: Record<string, number>;
+  /** Alvo aproximado de caracteres por campo, quando é um número só (plano de Unidade: ~230). */
+  alvo?: number;
   /** Campos de texto na ordem do schema, sem `habilidades`. */
   campos: { campo: string; rotulo: string }[];
 };
@@ -27,6 +31,7 @@ type Schema = {
     entradas: Entrada[];
     prompt_texto_livre: string;
     rotulos: Record<string, string>;
+    alvo_caracteres?: number | Record<string, number>;
   };
 };
 
@@ -52,6 +57,8 @@ export function carregarModelos(dir: string): ModeloPlano[] {
           .map(([campo]) => ({ campo, rotulo: meta.rotulos[campo] })),
       };
       if (meta.entradas.includes("etapa")) modelo.etapas = meta.etapas;
+      if (typeof meta.alvo_caracteres === "number") modelo.alvo = meta.alvo_caracteres;
+      else if (meta.alvo_caracteres) modelo.limites = meta.alvo_caracteres;
       return [modelo];
     });
 }

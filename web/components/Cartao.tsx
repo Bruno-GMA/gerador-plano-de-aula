@@ -9,7 +9,8 @@ import { formatarTempo } from "./Formulario";
 type Props = {
   modelo: ModeloPlano;
   estado: EstadoGeracao;
-  cabecalho: string[];
+  /** Pares [rótulo, valor] do cabeçalho: turma e etapa/período. */
+  celulas: [string, string][];
   segundos: number;
   despachar: (a: Acao) => void;
   onTentarDeNovo: () => void;
@@ -18,7 +19,7 @@ type Props = {
 type Segmento = "vazio" | "escrevendo" | "ativo" | "pronto" | "copiado";
 
 /** O plano como um cartão segmentado: cada campo é um segmento rotulado; o que está sendo escrito acende. */
-export function Cartao({ modelo, estado, cabecalho, segundos, despachar, onTentarDeNovo }: Props) {
+export function Cartao({ modelo, estado, celulas, segundos, despachar, onTentarDeNovo }: Props) {
   const pronta = estado.fase === "pronta" && estado.plano;
   const gerando = estado.fase === "recuperando" || estado.fase === "escrevendo";
   // durante a geração o cartão mostra o modelo que está sendo gerado, não o que o formulário mostra agora
@@ -27,8 +28,13 @@ export function Cartao({ modelo, estado, cabecalho, segundos, despachar, onTenta
   const habilidades = pronta
     ? estado.plano!.habilidades
     : estado.parcial.habilidades.map((c) => ({ codigo: c, descricao_oficial: estado.descricoes[c] ?? "" }));
-  const textoDe = (campo: string) =>
-    pronta ? (estado.plano!.campos.find((c) => c.campo === campo)?.texto ?? "") : (estado.parcial.campos[campo] ?? "");
+  const finalDe = (campo: string) => (pronta ? estado.plano!.campos.find((c) => c.campo === campo) : undefined);
+  const textoDe = (campo: string) => (pronta ? (finalDe(campo)?.texto ?? "") : (estado.parcial.campos[campo] ?? ""));
+  const vazioDe = (campo: string) => {
+    if (gerando) return "Aguardando…";
+    const limite = m.limites?.[campo];
+    return limite ? `Até ${limite} caracteres.` : m.alvo ? `Cerca de ${m.alvo} caracteres.` : "Aparece aqui quando o plano for gerado.";
+  };
 
   const total = habilidades.length + m.campos.length;
   const copiados = estado.copiados.length;
@@ -53,10 +59,15 @@ export function Cartao({ modelo, estado, cabecalho, segundos, despachar, onTenta
   return (
     <article className="cartao" aria-busy={gerando} aria-label={`Plano ${m.tipo}`}>
       <header className="cartao-topo">
-        <div>
-          <h2>Plano {m.tipo === "Semanal" ? "semanal" : `de ${m.tipo}`}</h2>
-          <p className="meta">{cabecalho.filter(Boolean).join(" · ") || "Turma e etapa no formulário"}</p>
-        </div>
+        <h2>Plano {m.tipo === "Semanal" ? "semanal" : `de ${m.tipo}`}</h2>
+        <dl className="celulas">
+          {celulas.map(([rotulo, valor]) => (
+            <div key={rotulo}>
+              <dt>{rotulo}</dt>
+              <dd>{valor || "—"}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="status" data-fase={estado.fase} aria-live="polite">
           {status}
         </p>
@@ -104,6 +115,8 @@ export function Cartao({ modelo, estado, cabecalho, segundos, despachar, onTenta
 
           {m.campos.map(({ campo, rotulo }) => {
             const texto = textoDe(campo);
+            const limite = m.limites?.[campo];
+            const aparado = finalDe(campo)?.aparado;
             return (
               <section key={campo} className="segmento" data-estado={segmento(campo, texto.length > 0)}>
                 <div className="segmento-topo">
@@ -118,7 +131,13 @@ export function Cartao({ modelo, estado, cabecalho, segundos, despachar, onTenta
                     />
                   )}
                 </div>
-                {texto ? <p className="texto">{texto}</p> : <span className="linha-vazia" aria-hidden />}
+                {texto ? <p className="texto">{texto}</p> : <p className="vazio">{vazioDe(campo)}</p>}
+                {texto && (
+                  <p className="contagem">
+                    <span>{limite ? `${texto.length}/${limite} caracteres` : `${texto.length} caracteres`}</span>
+                    {aparado && <span className="cortado">Cortado no limite: confira o fim da frase</span>}
+                  </p>
+                )}
               </section>
             );
           })}
