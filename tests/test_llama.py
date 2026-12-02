@@ -109,5 +109,15 @@ class PropsTest(unittest.TestCase):
             props(porta_fechada(), timeout=5)
 
 
+class AoTrechoTest(unittest.TestCase):
+    def test_chat_stream_chama_ao_trecho_em_ordem(self):
+        recebidos = []
+        with ServidorFalso(trechos_de_conteudo('{"a": "olá"}', partes=3)) as srv:
+            r = chat_stream(srv.url, {"messages": []}, ao_trecho=recebidos.append)
+        self.assertEqual("".join(recebidos), '{"a": "olá"}')
+        self.assertEqual(len(recebidos), 3)
+        self.assertEqual(r.content, '{"a": "olá"}')
+
+
 if __name__ == "__main__":
     unittest.main()

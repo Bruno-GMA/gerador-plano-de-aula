@@ -9,6 +9,7 @@ import json
 import os
 import re
 import socket
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,7 @@ class Config:
     bench_lock: Path = Path("/tmp/gerador-bench.lock")
     app_dir: Path = RAIZ
     templates_dir: Path = TEMPLATES_DIR
+    host: str | None = None  # no contêiner, o hostname da VPS (o do contêiner não identifica a máquina)
 
 
 @dataclass
@@ -133,7 +135,9 @@ def _plano_final(template: dict, entradas: dict[str, str], codigos: list[str], d
     }
 
 
-def gerar(entrada: Entrada, cfg: Config) -> Resultado:
+def gerar(entrada: Entrada, cfg: Config, ao_evento: Callable[[dict], None] | None = None) -> Resultado:
+    """`ao_evento` recebe `candidatas` (depois da recuperação) e `trecho`s (saída do modelo); o `fim` é da CLI."""
+    emitir = ao_evento or (lambda _evento: None)
     template, entradas = _validar(entrada, cfg)
     try:
         pid = cfg.llama_pid if cfg.llama_pid is not None else achar_pid_llama(cfg.proc_root)
@@ -147,7 +151,7 @@ def gerar(entrada: Entrada, cfg: Config) -> Resultado:
     try:
         linha = {
             "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "host": socket.gethostname(),
+            "host": cfg.host or socket.gethostname(),
             "app_commit": _ler_texto(Path(cfg.app_dir) / "VERSION"),
             "template_id": template["x-template"]["id"],
             "turma": entrada.turma,
@@ -168,6 +172,8 @@ def gerar(entrada: Entrada, cfg: Config) -> Resultado:
         codigos = [c.codigo for c in candidatas]
         descricoes = {c.codigo: c.descricao_oficial for c in candidatas}
         linha["candidate_codes"] = [{"codigo": c.codigo, "score": round(c.score, 4)} for c in candidatas]
+        emitir({"tipo": "candidatas",
+                "habilidades": [{"codigo": c.codigo, "descricao_oficial": c.descricao_oficial} for c in candidatas]})
         linha.update(parametros_do_servidor(ler_cmdline(pid, cfg.proc_root)) if pid is not None
                      else {"threads": None, "thinking": None})
 
@@ -190,12 +196,13 @@ def gerar(entrada: Entrada, cfg: Config) -> Resultado:
                 ctx_size=(info.get("default_generation_settings") or {}).get("n_ctx"),
             )
             with amostrador:
-                resposta = llama.chat_stream(cfg.url, body)
+                resposta = llama.chat_stream(
+                    cfg.url, body, ao_trecho=lambda texto: emitir({"tipo": "trecho", "texto": texto}))
         except llama.ErroServidor as e:
             linha.update(status="erro_servidor", erro=str(e), peak_rss_mb=amostrador.pico_mb)
             linha["bench_em_execucao"] = linha["bench_em_execucao"] or bench_em_execucao(cfg.bench_lock)
             return Resultado("erro_servidor", logs.gravar(con, linha), None, str(e))
-        # o benchmark pode ter começado durante a geração (ex.: 15:00): amostra de novo no fim
+        # o benchmark pode ter começado durante a geração (ex.: 22:00): amostra de novo no fim
         linha["bench_em_execucao"] = linha["bench_em_execucao"] or bench_em_execucao(cfg.bench_lock)
 
         linha.update(llama.metricas(resposta))

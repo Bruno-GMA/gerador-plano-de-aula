@@ -6,6 +6,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 
 
@@ -39,7 +40,9 @@ def _mensagem_de_erro(dado: str) -> str:
     return str(obj)
 
 
-def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
+def chat_stream(url: str, body: dict, timeout: float = 600,
+                ao_trecho: Callable[[str], None] | None = None) -> Resposta:
+    """`ao_trecho(texto)` recebe cada pedaço de conteúdo assim que chega (para a tela pintar o plano)."""
     corpo = dict(body, stream=True)
     req = urllib.request.Request(
         url.rstrip("/") + "/v1/chat/completions",
@@ -81,6 +84,8 @@ def chat_stream(url: str, body: dict, timeout: float = 600) -> Resposta:
                         if ttft_ms is None:
                             ttft_ms = _ms(t0)
                         partes.append(texto)
+                        if ao_trecho is not None:
+                            ao_trecho(texto)
                 if evento.get("usage"):
                     usage = evento["usage"]
                 if evento.get("timings"):

@@ -1,3 +1,4 @@
+import dataclasses
 import fcntl
 import json
 import os
@@ -226,6 +227,48 @@ class GerarTest(unittest.TestCase):
         self.assertIsNone(linha["thinking"])
         self.assertIsNone(linha["peak_rss_mb"])
         self.assertIsNone(linha["prompt_tokens"])  # stream sem timings: nulo, sem estimativa
+
+
+class EventosTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.amb = Ambiente(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def entrada(self, **extra):
+        base = dict(template="plano-unidade-neopolis", turma="6º ano", texto=TEXTO, etapa="2º bimestre")
+        base.update(extra)
+        return Entrada(**base)
+
+    def test_gerar_emite_candidatas_e_trechos(self):
+        eventos = []
+        trechos = trechos_de_conteudo(json.dumps(UNIDADE, ensure_ascii=False), timings=TIMINGS)
+        with ServidorFalso(trechos, props=PROPS) as srv:
+            r = gerar(self.entrada(), self.amb.config(srv.url), ao_evento=eventos.append)
+        self.assertEqual(r.status, "ok", r.erro)
+        (linha,) = self.amb.linhas()
+        self.assertEqual(eventos[0]["tipo"], "candidatas")
+        self.assertEqual([h["codigo"] for h in eventos[0]["habilidades"]],
+                         [c["codigo"] for c in json.loads(linha["candidate_codes"])])
+        self.assertTrue(all(h["descricao_oficial"] for h in eventos[0]["habilidades"]))
+        trechos_ev = eventos[1:]
+        self.assertTrue(trechos_ev and all(e["tipo"] == "trecho" for e in trechos_ev))
+        self.assertEqual("".join(e["texto"] for e in trechos_ev), linha["output_json"])
+
+    def test_gerar_sem_candidatas_nao_emite_eventos(self):
+        eventos = []
+        with ServidorFalso(trechos_de_conteudo("{}"), props=PROPS) as srv:
+            r = gerar(self.entrada(texto="xyzw qwerty"), self.amb.config(srv.url), ao_evento=eventos.append)
+        self.assertEqual(r.status, "sem_candidatas")
+        self.assertEqual(eventos, [])
+
+    def test_config_host_sobrescreve_hostname(self):
+        cfg = dataclasses.replace(self.amb.config(porta_fechada()), host="vps-x")
+        gerar(self.entrada(), cfg)
+        (linha,) = self.amb.linhas()
+        self.assertEqual(linha["host"], "vps-x")
 
 
 if __name__ == "__main__":
