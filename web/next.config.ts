@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
+// Sem cacheComponents: a página e as rotas são sempre dinâmicas (auth, subprocesso, stream).
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "standalone",
+  agentRules: false,
 };
 
 export default nextConfig;

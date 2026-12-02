@@ -20,7 +20,7 @@ const opcional = (v: string | undefined) => (v && v.trim() ? v.trim() : undefine
 export function config(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     python: (opcional(env.PYTHON) ?? "python3").split(/\s+/),
-    raizApp: path.resolve(opcional(env.APP_RAIZ) ?? ".."),
+    raizApp: path.resolve(/* turbopackIgnore: true */ opcional(env.APP_RAIZ) ?? ".."),
     llamaUrl: opcional(env.LLAMA_URL) ?? "http://127.0.0.1:8080",
     bnccDb: opcional(env.BNCC_DB) ?? "data/bncc.sqlite",
     logsDb: opcional(env.LOGS_DB) ?? "data/logs.sqlite",
