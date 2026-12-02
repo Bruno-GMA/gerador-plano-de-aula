@@ -152,6 +152,23 @@ class AvaliarTest(unittest.TestCase):
         self.assertEqual(codigo, 0)
         self.assertEqual(self.ler(), (1, 1, "usou direto"))
 
+    def test_main_avaliar_comentario_pelo_stdin(self):
+        from unittest import mock
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch("sys.stdin", io.StringIO("usou direto\ncom ajuste")):
+            codigo = main(
+                ["avaliar", "--db", str(self.db), "--id", str(self.id), "--usavel", "sim", "--dificuldade", "2",
+                 "--comentario-stdin"]
+            )
+        self.assertEqual(codigo, 0)
+        self.assertEqual(self.ler(), (1, 2, "usou direto\ncom ajuste"))
+
+    def test_main_avaliar_stdin_vazio_grava_nulo(self):
+        from unittest import mock
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch("sys.stdin", io.StringIO("  ")):
+            main(["avaliar", "--db", str(self.db), "--id", str(self.id), "--usavel", "nao", "--dificuldade", "4",
+                  "--comentario-stdin"])
+        self.assertEqual(self.ler(), (0, 4, None))
+
     def test_main_exportar_banco_inexistente_sai_3(self):
         with contextlib.redirect_stderr(io.StringIO()):
             codigo = main(["exportar", "--db", str(Path(self.tmp.name) / "nada.sqlite"), "--saida", "/dev/null"])

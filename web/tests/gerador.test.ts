@@ -72,6 +72,14 @@ describe("iniciarGeracao", () => {
     await ler(terceira!);
   });
 
+  it("solta a trava quando o spawn lança exceção síncrona", async () => {
+    const eventos = await ler(iniciarGeracao({ ...entrada("ok"), periodo: "x\u0000" }, cfg)!);
+    expect(eventos.at(-1)).toMatchObject({ tipo: "fim", status: "erro_servidor", log_id: null });
+    const depois = iniciarGeracao(entrada("ok"), cfg);
+    expect(depois).not.toBeNull();
+    await ler(depois!);
+  });
+
   it("sintetiza o fim quando o executável não existe", async () => {
     const eventos = await ler(iniciarGeracao(entrada("ok"), { ...cfg, python: ["/nao/existe/python3"] })!);
     expect(eventos.at(-1)).toMatchObject({ tipo: "fim", status: "erro_servidor", log_id: null });
@@ -85,7 +93,9 @@ describe("registrarAvaliacao", () => {
     expect(r).toEqual({ ok: true });
     const argv = JSON.parse(fs.readFileSync(process.env.FAKE_ARGV_OUT!, "utf-8")) as string[];
     expect(argv.slice(0, 3)).toEqual(["-m", "plano.logs", "avaliar"]);
-    expect(argv).toEqual(expect.arrayContaining(["--id=7", "--usavel=sim", "--dificuldade=2", "--comentario=-ok"]));
+    expect(argv).toEqual(expect.arrayContaining(["--id=7", "--usavel=sim", "--dificuldade=2", "--comentario-stdin"]));
+    expect(argv.join(" ")).not.toContain("-ok");
+    expect(fs.readFileSync(process.env.FAKE_STDIN_OUT!, "utf-8")).toBe("-ok");
   });
 
   it("devolve erro quando o processo falha", async () => {

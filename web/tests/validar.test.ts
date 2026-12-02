@@ -21,6 +21,8 @@ describe("validarGeracao", () => {
     ["texto só com espaços", { ...unidade, texto: "   " }],
     ["texto longo demais", { ...unidade, texto: "a".repeat(4001) }],
     ["corpo que não é objeto", null],
+    ["período com caractere de controle", { ...semanal, periodo: "30/11\u0000" }],
+    ["período longo demais", { ...semanal, periodo: "a".repeat(61) }],
   ])("rejeita %s", (_nome, corpo) => {
     expect(validarGeracao(corpo, modelos).ok).toBe(false);
   });
@@ -44,6 +46,7 @@ describe("validarAvaliacao", () => {
     ["usable ausente", { log_id: 3, difficulty: 2 }],
     ["log_id string", { log_id: "1", usable: true, difficulty: 2 }],
     ["comentário longo", { log_id: 3, usable: true, difficulty: 2, comment: "a".repeat(1001) }],
+    ["comentário com caractere nulo", { log_id: 3, usable: true, difficulty: 2, comment: "ok\u0000" }],
   ])("rejeita %s", (_nome, corpo) => {
     expect(validarAvaliacao(corpo).ok).toBe(false);
   });

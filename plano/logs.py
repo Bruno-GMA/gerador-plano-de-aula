@@ -129,8 +129,13 @@ def main(argv: list[str]) -> int:
     a.add_argument("--id", type=int, required=True)
     a.add_argument("--usavel", required=True, help="sim ou nao")
     a.add_argument("--dificuldade", type=int, required=True, help="esforço de uso, 1 a 5")
-    a.add_argument("--comentario")
+    comentario = a.add_mutually_exclusive_group()
+    comentario.add_argument("--comentario")
+    comentario.add_argument("--comentario-stdin", action="store_true",
+                            help="lê o comentário do stdin (texto da professora fora da linha de comando)")
     args = p.parse_args(argv)
+    if getattr(args, "comentario_stdin", False):
+        args.comentario = sys.stdin.read().strip() or None
     try:
         if args.comando == "exportar":
             n = exportar_csv(args.db, args.saida)

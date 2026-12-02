@@ -74,7 +74,7 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
         {modelo.entradas.includes("periodo") && (
           <label className="campo">
             <span>Período</span>
-            <input value={dados.periodo} onChange={muda("periodo")} placeholder="ex.: 30/11 a 04/12" disabled={ocupado} />
+            <input value={dados.periodo} onChange={muda("periodo")} placeholder="ex.: 30/11 a 04/12" maxLength={60} disabled={ocupado} />
           </label>
         )}
       </div>

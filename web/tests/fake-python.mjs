@@ -13,8 +13,14 @@ if (process.env.FAKE_ARGV_OUT) fs.writeFileSync(process.env.FAKE_ARGV_OUT, JSON.
 const emitir = (o) => process.stdout.write(JSON.stringify(o) + "\n");
 
 if (argv[1] === "plano.logs") {
-  process.exit(valor("--id") === "999" ? 2 : 0);
-}
+  let comentario = "";
+  process.stdin.setEncoding("utf-8");
+  process.stdin.on("data", (d) => (comentario += d));
+  process.stdin.on("end", () => {
+    if (process.env.FAKE_STDIN_OUT) fs.writeFileSync(process.env.FAKE_STDIN_OUT, comentario);
+    process.exit(valor("--id") === "999" ? 2 : 0);
+  });
+} else {
 
 let texto = "";
 process.stdin.setEncoding("utf-8");
@@ -32,3 +38,4 @@ process.stdin.on("end", async () => {
   emitir({ tipo: "trecho", texto: 'LP01"]}' });
   emitir({ tipo: "fim", status: "ok", log_id: 7, plano: { habilidades: [] }, erro: "", avisos: [] });
 });
+}

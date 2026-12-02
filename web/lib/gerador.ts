@@ -65,14 +65,22 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         }
       };
 
-      const proc = spawn(cfg.python[0], argumentosGerar(entrada, cfg), {
-        cwd: cfg.raizApp,
-        env: ambiente(),
-        stdio: ["pipe", "pipe", "pipe"],
-      });
+      let proc: ReturnType<typeof spawn>;
+      try {
+        proc = spawn(cfg.python[0], argumentosGerar(entrada, cfg), {
+          cwd: cfg.raizApp,
+          env: ambiente(),
+          stdio: ["pipe", "pipe", "pipe"],
+        });
+      } catch (erro) {
+        // argumento inválido (ex.: \0) ou grande demais: o spawn lança na hora; a trava não pode ficar presa
+        console.error(`plano.gerar não iniciou: ${(erro as Error).message}`);
+        terminar();
+        return;
+      }
       let resto = "";
-      proc.stdout.setEncoding("utf-8");
-      proc.stdout.on("data", (pedaco: string) => {
+      proc.stdout!.setEncoding("utf-8");
+      proc.stdout!.on("data", (pedaco: string) => {
         const linhas = (resto + pedaco).split("\n");
         resto = linhas.pop() ?? "";
         for (const linha of linhas) {
@@ -86,11 +94,11 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         }
       });
       let stderr = "";
-      proc.stderr.setEncoding("utf-8");
-      proc.stderr.on("data", (d: string) => {
+      proc.stderr!.setEncoding("utf-8");
+      proc.stderr!.on("data", (d: string) => {
         if (stderr.length < 500) stderr += d;
       });
-      proc.stdin.on("error", () => {}); // processo que morre antes de ler o stdin
+      proc.stdin!.on("error", () => {}); // processo que morre antes de ler o stdin
       proc.on("error", (erro) => {
         console.error(`plano.gerar não iniciou: ${erro.message}`);
         terminar();
@@ -99,7 +107,7 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         if (!viuFim) console.error(`plano.gerar saiu com código ${codigo} sem fim: ${stderr.slice(0, 500)}`);
         terminar();
       });
-      proc.stdin.end(entrada.texto, "utf-8");
+      proc.stdin!.end(entrada.texto, "utf-8");
     },
     cancel() {
       aberto = false; // a aba fechou: o processo segue até o fim e grava o log
@@ -117,14 +125,21 @@ export function registrarAvaliacao(a: Avaliacao, cfg: Config): Promise<{ ok: boo
     ...flag("id", String(a.log_id)),
     ...flag("usavel", a.usable ? "sim" : "nao"),
     ...flag("dificuldade", String(a.difficulty)),
-    ...flag("comentario", a.comment),
+    "--comentario-stdin", // texto da professora: pelo stdin, nunca na linha de comando
   ];
   return new Promise((resolve) => {
-    execFile(cfg.python[0], args, { cwd: cfg.raizApp, env: ambiente(), timeout: 30_000 }, (erro, _out, stderr) => {
-      if (erro) {
-        console.error(`plano.logs avaliar falhou: ${String(stderr).slice(0, 500)}`);
-        resolve({ ok: false, erro: "Não foi possível registrar a avaliação." });
-      } else resolve({ ok: true });
-    });
+    const falhou = (motivo: string) => {
+      console.error(`plano.logs avaliar falhou: ${motivo.slice(0, 500)}`);
+      resolve({ ok: false, erro: "Não foi possível registrar a avaliação." });
+    };
+    try {
+      const proc = execFile(cfg.python[0], args, { cwd: cfg.raizApp, env: ambiente(), timeout: 30_000 }, (erro, _out, stderr) =>
+        erro ? falhou(String(stderr) || erro.message) : resolve({ ok: true }),
+      );
+      proc.stdin?.on("error", () => {});
+      proc.stdin?.end(a.comment ?? "", "utf-8");
+    } catch (erro) {
+      falhou((erro as Error).message);
+    }
   });
 }
