@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T14:57:25+00:00",
+  "title": "Design System: Roteirize",
+  "extensions": {
+    "colorMeta": {
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#0b0d10",
+        "tonalRamp": [
+          "#22252a",
+          "#3a424c",
+          "#515d70",
+          "#677995",
+          "#8b98ab",
+          "#aeb6c2",
+          "#d0d4da",
+          "#f1f2f3"
+        ]
+      },
+      "ardosia": {
+        "role": "neutral",
+        "displayName": "Ardósia",
+        "canonical": "#1c2127",
+        "tonalRamp": [
+          "#23262a",
+          "#3b434b",
+          "#535f6e",
+          "#697c92",
+          "#8c9aa9",
+          "#afb7c1",
+          "#d1d5d9",
+          "#f1f2f3"
+        ]
+      },
+      "aco": {
+        "role": "neutral",
+        "displayName": "Aço",
+        "canonical": "#5f656c",
+        "tonalRamp": [
+          "#252628",
+          "#404346",
+          "#5b6066",
+          "#767d86",
+          "#959aa0",
+          "#b5b8bb",
+          "#d4d5d7",
+          "#f2f2f3"
+        ]
+      },
+      "aco-claro": {
+        "role": "neutral",
+        "displayName": "Aço Claro",
+        "canonical": "#9aa0a6",
+        "tonalRamp": [
+          "#252628",
+          "#404346",
+          "#5b6166",
+          "#767e86",
+          "#959ba0",
+          "#b5b8bb",
+          "#d4d5d7",
+          "#f2f2f3"
+        ]
+      },
+      "painel": {
+        "role": "neutral",
+        "displayName": "Painel",
+        "canonical": "#e6e8eb",
+        "tonalRamp": [
+          "#242629",
+          "#3e4249",
+          "#575f6a",
+          "#707b8c",
+          "#9199a5",
+          "#b2b7be",
+          "#d2d5d8",
+          "#f2f2f3"
+        ]
+      },
+      "fundo": {
+        "role": "neutral",
+        "displayName": "Fundo da Mesa",
+        "canonical": "#f1f2f0",
+        "tonalRamp": [
+          "#262825",
+          "#434740",
+          "#61665b",
+          "#7e8775",
+          "#9ba195",
+          "#b8bcb4",
+          "#d5d7d3",
+          "#f2f3f2"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Superfície",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "fio": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "#c9ccd0",
+        "tonalRamp": [
+          "#252628",
+          "#404347",
+          "#5b6066",
+          "#757c86",
+          "#959aa1",
+          "#b4b7bc",
+          "#d3d5d7",
+          "#f2f2f3"
+        ]
+      },
+      "alerta": {
+        "role": "primary",
+        "displayName": "Amarelo Sinal",
+        "canonical": "#ffd400",
+        "tonalRamp": [
+          "#3c3510",
+          "#746313",
+          "#b3970e",
+          "#fad001",
+          "#f2d544",
+          "#ecdb84",
+          "#eee6bc",
+          "#f8f6ec"
+        ]
+      },
+      "alerta-fundo": {
+        "role": "primary",
+        "displayName": "Amarelo Aceso",
+        "canonical": "#fff6c2",
+        "tonalRamp": [
+          "#3c3610",
+          "#746513",
+          "#b39b0e",
+          "#fad601",
+          "#f2d844",
+          "#ecdd84",
+          "#eee7bc",
+          "#f8f6ec"
+        ]
+      },
+      "alerta-tinta": {
+        "role": "primary",
+        "displayName": "Tinta de Aviso",
+        "canonical": "#4a3d00",
+        "tonalRamp": [
+          "#3c3510",
+          "#746313",
+          "#b3960e",
+          "#facf01",
+          "#f2d344",
+          "#ecda84",
+          "#eee5bc",
+          "#f8f6ec"
+        ]
+      },
+      "erro": {
+        "role": "error",
+        "displayName": "Erro",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#361816",
+          "#662521",
+          "#9b2c26",
+          "#d72e25",
+          "#d9635d",
+          "#dd9793",
+          "#e7c5c3",
+          "#f6efee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Valores das células do topo do cartão (turma, etapa, período)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título do cartão e marca ROTEIRIZE, caixa alta."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome do modelo na opção segmentada, título do canhoto, escolhas de nota."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Formulário e interface geral."
+      },
+      "body-plano": {
+        "displayName": "Body do plano",
+        "purpose": "Texto de cada segmento do plano, máx. 68ch."
+      },
+      "label": {
+        "displayName": "Rótulo de bilhete",
+        "purpose": "Rótulos de campo, segmento, célula e status, caixa alta espaçada."
+      },
+      "button": {
+        "displayName": "Botão",
+        "purpose": "Rótulo do botão principal, caixa alta."
+      },
+      "codigo": {
+        "displayName": "Código BNCC",
+        "purpose": "Códigos BNCC em mono tabular."
+      },
+      "contagem": {
+        "displayName": "Contagem",
+        "purpose": "Contagem de caracteres por segmento."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sombra-cartao",
+        "value": "0 1px 2px rgb(11 13 16 / 0.06), 0 12px 32px -12px rgb(11 13 16 / 0.18)",
+        "purpose": "Só no cartão do plano."
+      }
+    ],
+    "focus": [
+      {
+        "name": "foco",
+        "value": "outline: 3px solid #ffd400; outline-offset: 2px; box-shadow: 0 0 0 5px #0b0d10",
+        "purpose": "Foco visível de todo elemento interativo; no canhoto escuro, contorno branco nas escolhas."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Curva de saída de todas as transições."
+      },
+      {
+        "name": "troca-de-fundo",
+        "value": "160ms–180ms",
+        "purpose": "Hover e marcação de botões e opções."
+      },
+      {
+        "name": "acender-segmento",
+        "value": "220ms",
+        "purpose": "Fundo do segmento ativo."
+      },
+      {
+        "name": "pressionar",
+        "value": "120ms translateY(1px)",
+        "purpose": "Botão principal pressionado."
+      },
+      {
+        "name": "cursor",
+        "value": "1s steps(1) infinite",
+        "purpose": "Cursor de bloco no fim do segmento sendo escrito."
+      },
+      {
+        "name": "reduzido",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Desliga toda transição e animação."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "canhoto-empilha",
+        "value": "1100px"
+      },
+      {
+        "name": "mesa-coluna-unica",
+        "value": "960px"
+      },
+      {
+        "name": "segmentos-coluna-unica",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "GERAR PLANO e ENVIAR AVALIAÇÃO: a ação principal, em amarelo sinal.",
+      "html": "<button class=\"ds-btn-primario\">Gerar plano</button>",
+      "css": ".ds-btn-primario { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; font-size: 1.25rem; background: var(--alerta, #ffd400); color: var(--tinta, #0b0d10); border: 2px solid var(--tinta, #0b0d10); border-radius: var(--r, 6px); padding: 0.875rem 1rem; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primario:hover { background: #ffe14d; } .ds-btn-primario:active { transform: translateY(1px); } .ds-btn-primario:focus-visible { outline: 3px solid var(--alerta, #ffd400); outline-offset: 2px; box-shadow: 0 0 0 5px var(--tinta, #0b0d10); } .ds-btn-primario:disabled { background: var(--painel, #e6e8eb); color: var(--aco, #5f656c); border-color: var(--fio, #c9ccd0); cursor: not-allowed; }"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "GERAR OUTRO PLANO e Tentar de novo: papel branco com borda em tinta.",
+      "html": "<button class=\"ds-btn-secundario\">Gerar outro plano</button>",
+      "css": ".ds-btn-secundario { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; letter-spacing: 0.06em; font-size: 1.125rem; background: var(--superficie, #fff); color: var(--tinta, #0b0d10); border: 2px solid var(--tinta, #0b0d10); border-radius: var(--r, 6px); padding: 0.5rem 1rem; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-secundario:hover { background: var(--painel, #e6e8eb); } .ds-btn-secundario:focus-visible { outline: 3px solid var(--alerta, #ffd400); outline-offset: 2px; box-shadow: 0 0 0 5px var(--tinta, #0b0d10); }"
+    },
+    {
+      "name": "Botão Copiar",
+      "kind": "button",
+      "refersTo": "button-copiar",
+      "description": "Copia um segmento; amarelo enquanto falta copiar, branco depois.",
+      "html": "<div style=\"display:flex;gap:12px\"><button class=\"ds-copiar\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg><span>Copiar</span></button><button class=\"ds-copiar\" data-copiado><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><span>Copiado</span></button></div>",
+      "css": ".ds-copiar { display: inline-flex; align-items: center; gap: 0.375rem; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; font-size: 0.9375rem; letter-spacing: 0.06em; background: var(--alerta, #ffd400); color: var(--tinta, #0b0d10); border: 2px solid var(--tinta, #0b0d10); border-radius: 4px; padding: 0.3125rem 0.75rem; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1); } .ds-copiar:hover { background: #ffe14d; } .ds-copiar[data-copiado] { background: var(--superficie, #fff); } .ds-copiar[data-copiado]:hover { background: var(--painel, #e6e8eb); } .ds-copiar:focus-visible { outline: 3px solid var(--alerta, #ffd400); outline-offset: 2px; box-shadow: 0 0 0 5px var(--tinta, #0b0d10); }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Turma, período e texto livre: borda de 2px em tinta, rótulo de bilhete acima.",
+      "html": "<label class=\"ds-campo\"><span>Período</span><input placeholder=\"30/11 a 04/12\"></label>",
+      "css": ".ds-campo { display: flex; flex-direction: column; gap: 0.375rem; } .ds-campo span { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; letter-spacing: 0.06em; font-size: 0.8125rem; color: var(--aco, #5f656c); } .ds-campo input { font: inherit; font-size: 1rem; border: 2px solid var(--tinta, #0b0d10); border-radius: var(--r, 6px); background: var(--superficie, #fff); color: var(--tinta, #0b0d10); padding: 0.625rem 0.75rem; } .ds-campo input:hover { background: #fafafa; } .ds-campo input:focus-visible { outline: 3px solid var(--alerta, #ffd400); outline-offset: 2px; box-shadow: 0 0 0 5px var(--tinta, #0b0d10); } .ds-campo input::placeholder { color: #6e747a; }"
+    },
+    {
+      "name": "Opção segmentada",
+      "kind": "chip",
+      "refersTo": "opcao-segmentada-marcada",
+      "description": "Escolha do modelo de plano: duas metades coladas, marcada em tinta.",
+      "html": "<div class=\"ds-opcoes\"><label><input type=\"radio\" name=\"m\" checked><span><b>Semanal</b><small>Penedo</small></span></label><label><input type=\"radio\" name=\"m\"><span><b>Unidade</b><small>Neópolis</small></span></label></div>",
+      "css": ".ds-opcoes { display: grid; grid-template-columns: 1fr 1fr; } .ds-opcoes label { position: relative; cursor: pointer; } .ds-opcoes input { position: absolute; opacity: 0; inset: 0; margin: 0; } .ds-opcoes span { display: flex; flex-direction: column; padding: 0.625rem 0.875rem; border: 2px solid var(--tinta, #0b0d10); transition: background 180ms cubic-bezier(0.16,1,0.3,1); } .ds-opcoes label:first-child span { border-radius: 6px 0 0 6px; } .ds-opcoes label:last-child span { border-radius: 0 6px 6px 0; border-left: 0; } .ds-opcoes b { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-size: 1.125rem; letter-spacing: 0.04em; } .ds-opcoes small { color: var(--aco, #5f656c); font-size: 0.875rem; } .ds-opcoes label:hover span { background: var(--painel, #e6e8eb); } .ds-opcoes input:checked + span { background: var(--tinta, #0b0d10); color: #fff; } .ds-opcoes input:checked + span small { color: var(--aco-claro, #9aa0a6); } .ds-opcoes input:focus-visible + span { outline: 3px solid var(--alerta, #ffd400); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip de status",
+      "kind": "chip",
+      "refersTo": "status-pronto",
+      "description": "Estado da geração no topo do cartão; amarelo cheio quando pronto.",
+      "html": "<div style=\"background:#0b0d10;padding:16px;display:flex;gap:12px\"><span class=\"ds-status\" data-fase=\"escrevendo\">Escrevendo · 0:21</span><span class=\"ds-status\" data-fase=\"pronta\">Pronto · copiados 2 de 4</span></div>",
+      "css": ".ds-status { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; letter-spacing: 0.06em; font-size: 0.9375rem; font-variant-numeric: tabular-nums; padding: 0.25rem 0.625rem; border: 2px solid var(--aco, #5f656c); border-radius: 4px; color: #fff; white-space: nowrap; } .ds-status[data-fase=escrevendo] { border-color: var(--alerta, #ffd400); color: var(--alerta, #ffd400); } .ds-status[data-fase=pronta] { background: var(--alerta, #ffd400); border-color: var(--alerta, #ffd400); color: var(--tinta, #0b0d10); }"
+    },
+    {
+      "name": "Cartão segmentado",
+      "kind": "card",
+      "refersTo": "cartao-topo",
+      "description": "Assinatura: topo em tinta com células, segmentos separados por picote, segmento ativo aceso.",
+      "html": "<article class=\"ds-cartao\"><header><h2>Plano semanal</h2><dl><div><dt>Turma</dt><dd>6º ano</dd></div><div><dt>Período</dt><dd>30/11 a 04/12</dd></div></dl></header><div class=\"ds-segs\"><section class=\"ds-hab\"><h3>Habilidades</h3><p><code>EF67LP03</code> Comparar informações sobre um mesmo fato divulgadas em diferentes veículos e mídias.</p></section><section><h3>Desdobramentos</h3><p>Leitura e comparação de notícias sobre um mesmo fato</p></section><section data-ativo><h3>Resultado da avaliação</h3><p>Leitura compartilhada em duplas</p></section></div></article>",
+      "css": ".ds-cartao { background: #fff; border: 2px solid var(--tinta, #0b0d10); border-radius: 6px; box-shadow: 0 1px 2px rgb(11 13 16 / 0.06), 0 12px 32px -12px rgb(11 13 16 / 0.18); overflow: hidden; color: var(--tinta, #0b0d10); } .ds-cartao header { background: var(--tinta, #0b0d10); color: #fff; padding: 1.25rem 1.5rem 1.375rem; } .ds-cartao h2 { margin: 0 0 1rem; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 700; font-size: 1.75rem; line-height: 1.1; letter-spacing: 0.03em; } .ds-cartao dl { display: flex; margin: 0; } .ds-cartao dl div { padding: 0 1.75rem; border-left: 2px solid #3a4048; } .ds-cartao dl div:first-child { padding-left: 0; border-left: 0; } .ds-cartao dt { font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.06em; color: var(--aco-claro, #9aa0a6); } .ds-cartao dd { margin: 0; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 2.25rem; line-height: 1.1; } .ds-segs { display: grid; grid-template-columns: 1fr 1fr; } .ds-segs section { padding: 1.125rem 1.5rem 1.25rem; border-top: 2px dashed var(--aco-claro, #9aa0a6); } .ds-segs section:nth-child(2) { border-left: 0; } .ds-segs section:nth-child(3) { border-left: 2px dashed var(--aco-claro, #9aa0a6); } .ds-segs .ds-hab { grid-column: 1 / -1; border-top: 0; } .ds-segs h3 { margin: 0 0 0.375rem; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; font-size: 0.875rem; letter-spacing: 0.06em; color: var(--aco, #5f656c); } .ds-segs p { margin: 0; font-size: 1.0625rem; line-height: 1.55; } .ds-segs code { font-family: var(--fonte-codigo), 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.375rem; margin-right: 1rem; } .ds-segs section[data-ativo] { background: var(--alerta-fundo, #fff6c2); } .ds-segs section[data-ativo] h3 { color: var(--alerta-tinta, #4a3d00); }"
+    },
+    {
+      "name": "Canhoto de avaliação",
+      "kind": "custom",
+      "refersTo": "canhoto",
+      "description": "Assinatura: bloco ardósia destacado por picote com furos, escolhas segmentadas marcadas em amarelo.",
+      "html": "<div style=\"background:#f1f2f0;padding:24px\"><section class=\"ds-canhoto\"><h2>Depois de colar tudo no sistema, avalie este plano</h2><div class=\"ds-escolha\"><label><input type=\"radio\" name=\"u\" checked><span>Sim</span></label><label><input type=\"radio\" name=\"u\"><span>Não</span></label></div></section></div>",
+      "css": ".ds-canhoto { position: relative; background: var(--ardosia, #1c2127); color: #fff; border: 2px solid var(--tinta, #0b0d10); border-top: 3px dashed var(--aco-claro, #9aa0a6); border-radius: 0 0 6px 6px; padding: 1.5rem; } .ds-canhoto::before, .ds-canhoto::after { content: ''; position: absolute; top: -0.875rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--fundo, #f1f2f0); border: 2px solid var(--tinta, #0b0d10); } .ds-canhoto::before { left: -0.875rem; clip-path: inset(0 0 0 50%); } .ds-canhoto::after { right: -0.875rem; clip-path: inset(0 50% 0 0); } .ds-canhoto h2 { margin: 0 0 1rem; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; text-transform: uppercase; font-weight: 600; font-size: 1.125rem; letter-spacing: 0.06em; } .ds-escolha { display: flex; } .ds-escolha label { position: relative; } .ds-escolha input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; } .ds-escolha span { display: block; min-width: 3rem; text-align: center; padding: 0.5rem 0.875rem; border: 2px solid var(--aco-claro, #9aa0a6); margin-left: -2px; font-family: var(--fonte-rotulo), 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 1.125rem; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1); } .ds-escolha label:first-child span { margin-left: 0; border-radius: 4px 0 0 4px; } .ds-escolha label:last-child span { border-radius: 0 4px 4px 0; } .ds-escolha label:hover span { background: #2b323a; } .ds-escolha input:checked + span { background: var(--alerta, #ffd400); color: var(--tinta, #0b0d10); border-color: var(--alerta, #ffd400); } .ds-escolha input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Aviso",
+      "kind": "custom",
+      "refersTo": "aviso",
+      "description": "Faixa amarela-clara de aviso sobre nomes de alunos.",
+      "html": "<p class=\"ds-aviso\">Não escreva nomes de alunos.</p>",
+      "css": ".ds-aviso { margin: 0; font-weight: 600; font-size: 0.9375rem; background: var(--alerta-fundo, #fff6c2); color: var(--alerta-tinta, #4a3d00); border: 2px solid var(--alerta, #ffd400); border-radius: 6px; padding: 0.5rem 0.75rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Cartão de Embarque",
+    "overview": "O plano de aula é emitido como um cartão de embarque: um topo preto com o tipo de plano e as células de dados (turma, etapa ou período) em condensada grande, e abaixo os campos do modelo da rede como segmentos rotulados, separados por picote tracejado, cada um com seu próprio botão de copiar. A avaliação vem no fim como o canhoto destacável: um bloco ardósia preso ao cartão por uma linha de picote com dois furos semicirculares nas bordas. O vocabulário é o da efêmera de transporte e do painel de portões: tinta quase preta, cinzas de aço, branco de papel e um único amarelo de sinalização.\n\nA densidade é de ferramenta de trabalho, não de vitrine. Um formulário curto fica fixo à esquerda (coluna de 22 a 26rem) e o cartão ocupa o resto da mesa. Tudo é emoldurado por bordas de 2px em tinta, cantos levemente arredondados (6px) e nenhuma decoração que não seja parte do bilhete. O amarelo aparece só onde há ação ou mudança: o botão de gerar, o segmento que está sendo escrito agora, os segmentos que ainda faltam copiar, o chip de status pronto e o aviso sobre nomes de alunos.\n\nO movimento é funcional e curto: o segmento ativo acende em amarelo-claro com um cursor de bloco piscando no fim do texto; botões trocam de fundo em 160 a 180ms numa curva de saída suave; o botão principal afunda 1px ao ser pressionado. Com movimento reduzido, nada anima.",
+    "keyCharacteristics": [
+      "Cartão segmentado com topo em tinta, segmentos em grade de 2 colunas e picote tracejado entre eles.",
+      "Bordas de 2px em tinta como estrutura principal; sombra só no cartão.",
+      "Um único acento, amarelo de sinalização, reservado para ação e mudança de estado.",
+      "Rótulos em Barlow Condensed caixa alta e espaçada; texto em Barlow; códigos BNCC em JetBrains Mono tabular.",
+      "Canhoto de avaliação em ardósia, destacado por picote com furos."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Sinal Único",
+        "body": "O amarelo marca só ação ou mudança: o que fazer agora, o que está sendo escrito, o que falta copiar. Quando um segmento é copiado, o botão dele sai do amarelo para branco. Nenhum elemento estático ou decorativo usa amarelo.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Tinta Estrutural",
+        "body": "A estrutura vem de bordas de 2px em tinta, não de cinzas difusos. Cinza (painel) é estado (hover, desabilitado), não moldura.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Rótulo de Bilhete",
+        "body": "Todo rótulo (de campo, de segmento, de célula, de status, de botão) é Barlow Condensed caixa alta, peso 600 ou 700, espaçamento de 0.04em a 0.08em. Texto corrido nunca é caixa alta.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Mono para Números de Voo",
+        "body": "JetBrains Mono só aparece em dados que se leem caractere a caractere: códigos BNCC e contagem de caracteres. Valores que mudam com o tempo (relógio do status, células) usam algarismos tabulares, não a mono.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Bilhete Único",
+        "body": "Só o cartão do plano tem sombra. Tudo o mais é emoldurado por borda, não elevado.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usar o amarelo sinal só para ação e mudança de estado, e tirá-lo do botão assim que o segmento for copiado.",
+      "**Do** emoldurar painéis e campos com borda de 2px em tinta e cantos de 6px.",
+      "**Do** separar segmentos do plano com picote tracejado de 2px em aço claro, e destacar a avaliação como canhoto com furos.",
+      "**Do** escrever rótulos em Barlow Condensed caixa alta espaçada, e códigos BNCC em JetBrains Mono 700 tabular.",
+      "**Do** manter o texto do plano em Barlow 1.0625rem com no máximo 68ch.",
+      "**Do** usar o contorno amarelo de 3px com halo em tinta como foco visível em todo elemento interativo."
+    ],
+    "donts": [
+      "**Don't** empilhar cartões brancos genéricos; o plano é um único cartão segmentado.",
+      "**Don't** usar amarelo como decoração, fundo de seção ou destaque estático.",
+      "**Don't** dar sombra a nada além do cartão do plano.",
+      "**Don't** usar JetBrains Mono em texto corrido ou rótulos.",
+      "**Don't** escrever texto corrido em caixa alta."
+    ]
+  }
+}
