@@ -7,7 +7,7 @@ https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm
 
 ## Mitigação implementada: carga útil agendada
 
-`deploy/systemd/bench-nightly.timer` dispara `bench-nightly.service` às 03:00 e 15:00
+`deploy/systemd/bench-nightly.timer` dispara `bench-nightly.service` às 03:00 e 22:00
 (America/Sao_Paulo), rodando a grade completa do próprio benchmark (`bench.run`, com
 `--skip-download`). Gera dados de variância entre horários (§8) e uso real de CPU e memória.
 Não há script de "queimar CPU". O `setup-vps.sh` instala as unidades (usuário = `$SUDO_USER`) mas **não habilita** o timer: habilite

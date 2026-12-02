@@ -169,7 +169,7 @@ scripts/sync-code.sh
 # 2. na VPS, uma vez (ou ao trocar a versão do dataset): importar a BNCC do commit fixado, com hash conferido
 bash /srv/gerador/app/scripts/importar-bncc.sh
 
-# 3. na VPS: subir o servidor (fora das janelas do benchmark: 03:00–04:40 e 15:00–16:40, horário de Brasília)
+# 3. na VPS: subir o servidor (fora das janelas do benchmark: 03:00–04:40 e 22:00–23:40, horário de Brasília)
 tmux new -d -s server "/opt/llama.cpp/current/bin/llama-server -m /srv/gerador/models/Qwen3.5-2B-Q4_0.gguf \
   -t 2 -c 4096 -np 1 --host 127.0.0.1 --port 8080 --reasoning-budget 0"
 until curl -sf 127.0.0.1:8080/health; do sleep 2; done
@@ -194,7 +194,7 @@ grava); 3 servidor ou banco inacessível.
 ## Timer noturno (manter a VPS ativa)
 
 O `setup-vps.sh` (rodado a partir do bootstrap, que inclui `deploy/`) instala (sem habilitar) `deploy/systemd/bench-nightly.{service,timer}`, que rodam a grade às
-03:00 e 15:00 (America/Sao_Paulo) como carga útil. Detalhes, decisões pendentes (PAYG vs carga
+03:00 e 22:00 (America/Sao_Paulo) como carga útil. Detalhes, decisões pendentes (PAYG vs carga
 agendada) e o checklist de verificação na VPS (ainda não feita): `docs/ops/keepalive.md`.
 Habilite o timer só depois do build do llama.cpp e da primeira execução manual completa ("Reproduzir o benchmark", passo 3):
 
