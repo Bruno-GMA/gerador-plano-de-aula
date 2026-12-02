@@ -66,5 +66,74 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.amb.linhas(), [])
 
 
+class StreamJsonTest(unittest.TestCase):
+    TEXTO_ESPECIAL = 'Leitura de "notícia"\ncom aspas e acentos no campo jornalístico'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.amb = Ambiente(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rodar(self, url: str, *extra: str, stdin: str = TEXTO_ESPECIAL, capturar: list | None = None):
+        argv = [
+            "--template", "plano-unidade-neopolis", "--turma", "6º ano", "--etapa", "2º bimestre",
+            "--url", url, "--bncc-db", str(self.amb.bncc), "--logs-db", str(self.amb.logs), *extra,
+        ]
+        out, err = io.StringIO(), io.StringIO()
+        cfg_padrao = self.amb.config(url)
+
+        def config(**kw):
+            if capturar is not None:
+                capturar.append(kw)
+            return cfg_padrao.__class__(**{**cfg_padrao.__dict__, **kw})
+
+        with mock.patch.object(cli, "_config_do_host", config), mock.patch("sys.stdin", io.StringIO(stdin)):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                codigo = cli.main(argv)
+        return codigo, out.getvalue(), err.getvalue()
+
+    def test_stream_json_emite_ndjson_e_fim(self):
+        with ServidorFalso(trechos_de_conteudo(json.dumps(UNIDADE)), props=PROPS) as srv:
+            codigo, out, _ = self.rodar(srv.url, "--stream-json", "--texto-stdin")
+        eventos = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual(codigo, 0)
+        self.assertEqual(eventos[0]["tipo"], "candidatas")
+        self.assertEqual(eventos[-1]["tipo"], "fim")
+        self.assertEqual(eventos[-1]["status"], "ok")
+        self.assertEqual(eventos[-1]["log_id"], 1)
+        self.assertEqual(eventos[-1]["plano"]["habilidades"][0]["codigo"], "EF06LP01")
+        self.assertIn("avisos", eventos[-1])
+        self.assertEqual(self.amb.linhas()[0]["input_text"], self.TEXTO_ESPECIAL)
+
+    def test_stream_json_entrada_invalida_emite_fim(self):
+        codigo, out, _ = self.rodar(porta_fechada(), "--stream-json", "--texto-stdin", "--turma", "9º ano")
+        fim = json.loads(out.splitlines()[-1])
+        self.assertEqual(codigo, 2)
+        self.assertEqual((fim["tipo"], fim["status"], fim["log_id"], fim["plano"]),
+                         ("fim", "entrada_invalida", None, None))
+        self.assertNotIn("notícia", fim["erro"])
+
+    def test_stream_json_banco_inexistente_emite_fim(self):
+        codigo, out, _ = self.rodar(porta_fechada(), "--stream-json", "--texto-stdin",
+                                    "--bncc-db", str(Path(self.tmp.name) / "nao-existe.sqlite"))
+        fim = json.loads(out.splitlines()[-1])
+        self.assertEqual(codigo, 3)
+        self.assertEqual((fim["status"], fim["log_id"]), ("erro_servidor", None))
+
+    def test_flags_de_host_chegam_ao_config(self):
+        kws = []
+        self.rodar(porta_fechada(), "--texto-stdin", "--host", "vps-x", "--proc-root", "/x",
+                   "--bench-lock", "/y", "--build-info", "/z.json", capturar=kws)
+        kw = kws[0]
+        self.assertEqual((kw["host"], kw["proc_root"], kw["bench_lock"], kw["build_info"]),
+                         ("vps-x", Path("/x"), Path("/y"), Path("/z.json")))
+
+    def test_texto_e_texto_stdin_exclusivos(self):
+        with self.assertRaises(SystemExit):
+            self.rodar(porta_fechada(), "--texto", "x", "--texto-stdin")
+
+
 if __name__ == "__main__":
     unittest.main()
