@@ -35,11 +35,23 @@ export function credenciaisCorretas(usuario: string, senha: string, esperadoU: s
   return okU && okS;
 }
 
-/** Só caminho interno: `/` seguido de algo que não seja `/` nem `\`. O resto vira `/`. */
+/**
+ * Só caminho interno. O parser de URL ignora tab/CR/LF e trata `\` como `/`, então recusamos
+ * controles e barra invertida, e confirmamos pelo parser que a origem não muda.
+ * `/entrar` também vira `/` (evita laço).
+ */
 export function voltaSegura(v: string | null | undefined): string {
   if (typeof v !== "string" || !v.startsWith("/")) return "/";
-  if (v.length > 1 && (v[1] === "/" || v[1] === "\\")) return "/";
-  return v;
+  if (/[\x00-\x1f\x7f\\]/.test(v)) return "/";
+  let u: URL;
+  try {
+    u = new URL(v, "http://x");
+  } catch {
+    return "/";
+  }
+  if (u.origin !== "http://x") return "/";
+  if (u.pathname === "/entrar" || u.pathname.startsWith("/entrar/")) return "/";
+  return u.pathname + u.search + u.hash;
 }
 
 /** Atrás do Traefik, a última entrada do X-Forwarded-For é a que o proxy acrescentou (as anteriores o cliente pode forjar). */

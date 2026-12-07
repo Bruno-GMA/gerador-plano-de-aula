@@ -50,6 +50,12 @@ describe("voltaSegura", () => {
     ["/", "/"],
     ["/?x=1", "/?x=1"],
     ["/plano/1", "/plano/1"],
+    ["/\t/evil.com", "/"],
+    ["/\n/evil.com", "/"],
+    ["/\r\\evil.com", "/"],
+    ["javascript:alert(1)", "/"],
+    ["/entrar", "/"],
+    ["/entrar?volta=%2F", "/"],
     ["//evil.com", "/"],
     ["/\\evil.com", "/"],
     ["https://evil.com", "/"],
@@ -66,6 +72,7 @@ describe("ipCliente", () => {
   it("usa a última entrada", () => {
     expect(ipCliente("1.1.1.1, 2.2.2.2 , 3.3.3.3")).toBe("3.3.3.3");
     expect(ipCliente("9.9.9.9")).toBe("9.9.9.9");
+    expect(ipCliente("1.1.1.1, 2.2.2.2 ")).toBe("2.2.2.2");
   });
   it("null sem cabeçalho ou vazio", () => {
     expect(ipCliente(null)).toBeNull();
@@ -89,6 +96,10 @@ describe("decidirRota", () => {
       tipo: "redirecionar",
       para: "/entrar?volta=" + encodeURIComponent("/x?a=1"),
     });
+  });
+  it("cookie expirado em / redireciona", () => {
+    const expirado = assinarSessao(AGORA - 1, SEGREDO);
+    expect(decidirRota("/", "", expirado, PROD, AGORA)).toEqual({ tipo: "redirecionar", para: "/entrar?volta=%2F" });
   });
   it("API sem cookie dá 401", () => {
     expect(decidirRota("/api/gerar", "", undefined, PROD, AGORA)).toEqual({
