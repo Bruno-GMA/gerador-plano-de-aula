@@ -175,8 +175,10 @@ A tela junta os trechos e lê o JSON parcial para mostrar cada campo enquanto el
 - Página `/entrar` e cookie `sessao` assinado (HMAC-SHA256 com `APP_SEGREDO_SESSAO`, `HttpOnly`, `SameSite=Lax`,
   `Secure` fora do desenvolvimento, 30 dias). O `proxy.ts` exige a sessão em **todas** as rotas, página e API; as rotas
   de API conferem de novo, como pede o §4. Usuário e senha (`APP_USUARIO`/`APP_SENHA`) são comparados em tempo constante.
-- 5 erros por IP em 15 min dão 429 (contador em memória). No Traefik o IP é a última entrada do `X-Forwarded-For`; sem
-  o cabeçalho, só há 1 s de espera por erro. A porta 3000 não pode ser exposta direto.
+- 5 erros por IP em 15 min dão 429 (contador em memória). No Traefik o IP é a última entrada do `X-Forwarded-For`. Sob `next start`/`next dev` o
+  cabeçalho sempre existe (o Next o preenche com o IP do socket); a espera de 1 s é só um fallback. A porta 3000 não
+  pode ser exposta direto: o cliente mandaria o próprio `X-Forwarded-For` e trocaria a última entrada a cada tentativa,
+  escapando do bloqueio.
 - O Basic Auth do Easypanel **não é mais usado**: retirar da aba Security no deploy.
 - Sem `APP_SENHA` ou sem `APP_SEGREDO_SESSAO` válido, tudo responde 500, a menos que seja `next dev` sem `APP_SENHA`
   (tudo liberado).

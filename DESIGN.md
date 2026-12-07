@@ -265,7 +265,7 @@ Cada campo do modelo da rede é um segmento: rótulo em condensada aço no alto,
 Bloco ardósia preso ao pé do cartão pelo picote com furos. Rótulos em aço claro; escolhas Sim/Não e esforço 1 a 5 em grupos segmentados com borda aço claro, marcadas em amarelo; comentário em textarea escuro; ENVIAR AVALIAÇÃO menor (1rem). Depois de enviado, colapsa para uma linha de confirmação.
 
 ### Navigation
-Não há navegação: a barra superior em tinta traz só a marca ROTEIRIZE em condensada caixa alta e o recorte (componente, anos) em aço claro.
+Não há navegação: a barra superior em tinta traz a marca ROTEIRIZE em condensada caixa alta, o recorte (componente, anos) em aço claro e o botão Sair.
 - **Sair:** botão à direita da barra (`margin-left: auto`), transparente, texto branco em condensada caixa alta de 0.9375rem, borda de 2px em aço, cantos de 4px e ícone; hover em ardósia com borda em aço claro; desabilitado em aço. Alturas compensadas para não aumentar a barra.
 
 ### Tela de entrada

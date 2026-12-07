@@ -22,7 +22,9 @@ Toda tela nova ou mudança visual passa pela skill `impeccable`, seguindo o `DES
 ## 1. Tela de login (decisão do autor: opção A)
 
 **Implementado em 2026-12-07** (plano: `docs/superpowers/plans/2026-12-07-tela-login.md`). Pendente no deploy:
-retirar o Basic Auth da aba Security do Easypanel; conferir se o Traefik manda `X-Forwarded-For`; usar HTTPS (o cookie
+retirar o Basic Auth da aba Security do Easypanel; comparar o IP que o app vê com o IP real do cliente (Traefik em modo ingress no Swarm pode mostrar um IP interno
+único: 5 erros de qualquer pessoa trancariam a professora por 15 min) e confirmar que o Traefik não confia em
+`X-Forwarded-For` mandado pelo cliente; usar HTTPS (o cookie
 `Secure` exige HTTPS fora de `localhost`).
 
 ### Intenção
@@ -55,9 +57,10 @@ app. A ideia é uma tela de entrada do próprio Roteirize, mais amigável para a
 - **Força bruta** (decisão minha): sem o Basic Auth do Easypanel, a tela fica exposta na internet. Depois de 5
   tentativas erradas por IP em 15 minutos, a resposta é 429 com "Muitas tentativas. Espere alguns minutos." O
   controle fica em memória (um processo, uma usuária). O IP é a **última** entrada do `X-Forwarded-For`, a que o Traefik
-  acrescenta; as entradas à esquerda podem ser forjadas pelo cliente. Se o cabeçalho não chegar, não há bloqueio por
-  IP, para que um estranho errando a senha não tranque a professora para fora. Nesse caso, cada tentativa errada
-  espera 1 s antes de responder (decisão minha). **Conferir no deploy** qual caso acontece.
+  acrescenta; as entradas à esquerda podem ser forjadas pelo cliente. Sob `next start` o cabeçalho sempre existe (o Next o preenche com o IP do socket);
+  se mesmo assim faltar, não há bloqueio por IP e cada tentativa errada espera 1 s (fallback). A porta 3000 não pode
+  ficar exposta: o cliente mandaria o próprio `X-Forwarded-For`, trocando a última entrada a cada tentativa. **Conferir
+  no deploy** o IP que o app vê (ver §1, pendências).
 - **CSRF:** `SameSite=Lax`, mais rotas que só aceitam `POST` com `Content-Type: application/json`.
 - **Easypanel:** retirar o Basic Auth na aba Security do app, senão ela digita a senha duas vezes. Isso vale para o
   passo 6 do deploy; o README e a spec do front precisam ser atualizados.

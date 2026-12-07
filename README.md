@@ -216,11 +216,14 @@ caracteres, `openssl rand -base64 48`) tudo responde 500.
 Login: página `/entrar` com `APP_USUARIO`/`APP_SENHA` e cookie de sessão assinado (HMAC-SHA256, `HttpOnly`,
 `SameSite=Lax`, `Secure` fora do `next dev`, 30 dias); todas as páginas e rotas de API exigem a sessão. Botão "Sair" na
 barra superior. Depois de 5 erros por IP em 15 min, a 6ª tentativa recebe 429; o contador fica em memória e zera quando o
-app reinicia. O IP é a última entrada do `X-Forwarded-For` (a do Traefik); sem o cabeçalho não há bloqueio, só 1 s de
-espera por erro, então a porta 3000 nunca pode ficar exposta direto, só atrás do Traefik. "Sair" apaga o cookie só
+app reinicia. O IP é a última entrada do `X-Forwarded-For` (a do Traefik); o Next sempre preenche o cabeçalho (com o IP do
+socket, se faltar), então a porta 3000 nunca pode ficar exposta direto: o cliente mandaria o próprio `X-Forwarded-For`,
+trocando a última entrada a cada tentativa, e escaparia do bloqueio. Só atrás do Traefik. "Sair" apaga o cookie só
 neste navegador (a sessão não tem estado no servidor): para derrubar todas as sessões (cookie vazado), troque
-`APP_SEGREDO_SESSAO`. No deploy: retirar o Basic Auth da aba Security do Easypanel, conferir se o Traefik manda
-`X-Forwarded-For` e usar HTTPS (o cookie `Secure` não funciona sem ele fora de `localhost`).
+`APP_SEGREDO_SESSAO`. No deploy: retirar o Basic Auth da aba Security do Easypanel, comparar o IP que o app vê com o IP
+real do cliente (se o Traefik estiver em modo ingress no Swarm, ele pode ver um único IP interno para todos, e 5 erros de
+qualquer pessoa trancariam a professora por 15 min) e confirmar que o Traefik não confia em `X-Forwarded-For` mandado
+pelo cliente; usar HTTPS (o cookie `Secure` não funciona sem ele fora de `localhost`).
 Uma geração por vez (a segunda recebe 409).
 
 Para o deploy (passo 6), o contêiner precisa do `/proc` do host montado só leitura (`PROC_ROOT=/host/proc`), do
