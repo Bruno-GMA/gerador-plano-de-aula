@@ -1,4 +1,4 @@
-import { recusa } from "@/lib/auth";
+import { recusaApi } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { registrarAvaliacao } from "@/lib/gerador";
 import { validarAvaliacao } from "@/lib/validar";
@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  const negado = recusa(req.headers.get("authorization"));
+  const negado = recusaApi(req);
   if (negado) return negado;
   const corpo: unknown = await req.json().catch(() => null);
   const v = validarAvaliacao(corpo);
