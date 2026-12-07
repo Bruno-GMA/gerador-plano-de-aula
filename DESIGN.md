@@ -255,6 +255,7 @@ O picote é a forma-assinatura: tracejado de 2px em aço claro entre segmentos e
 - **Estilo:** borda de 2px em tinta, cantos de 6px, fundo branco, 10px por 12px, texto de 1rem. Select com seta desenhada à direita; textarea redimensionável na vertical.
 - **Hover:** fundo quase branco. **Foco:** contorno amarelo de 3px com afastamento de 2px e um halo em tinta (vale para todo elemento focável).
 - **Desabilitado:** fundo painel, texto aço, cursor proibido.
+- **Data (período do semanal):** dois campos nativos lado a lado (Início e Fim) sob a legenda Período, mesmo estilo dos outros campos e ícone de calendário do navegador; um embaixo do outro abaixo de 400px. Fim antes do início: borda e mensagem curta em erro; intervalo longo: nota em aço, sem bloquear.
 - **Opção segmentada (modelo de plano):** duas metades coladas com borda de 2px; marcada fica em tinta com texto branco; cada opção mostra o nome em condensada e a rede em texto menor.
 
 ### Segmento do plano (assinatura)

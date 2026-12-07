@@ -122,7 +122,7 @@ legend { font-size: 0.8125rem; color: var(--aco); margin-bottom: 0.375rem; paddi
 .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .campo { display: flex; flex-direction: column; gap: 0.375rem; }
 .campo > span:not(.select) { font-size: 0.8125rem; color: var(--aco); }
-select, input:not([type]), textarea {
+select, input:not([type]), input[type="date"], textarea {
   border: 2px solid var(--tinta);
   border-radius: var(--r);
   background: var(--superficie);
@@ -131,10 +131,18 @@ select, input:not([type]), textarea {
   width: 100%;
 }
 .select { position: relative; display: block; }
+/* Período do plano semanal: início e fim lado a lado, na linha inteira */
+.periodo { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.75rem; }
+.periodo .campo { min-width: 0; }
+.periodo legend { grid-column: 1 / -1; }
+.periodo .erro-campo, .periodo .nota { grid-column: 1 / -1; margin-top: 0.5rem; }
+input[type="date"] { min-width: 0; min-height: 2.875rem; padding-right: 0.5rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+input[type="date"][aria-invalid="true"] { border-color: var(--erro); }
+.erro-campo { font-size: 0.875rem; font-weight: 600; color: var(--erro); }
 .select select { appearance: none; padding-right: 2.5rem; cursor: pointer; }
 .select svg { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .select:has(select:disabled) svg { color: var(--aco); }
-select:hover, input:not([type]):hover, textarea:hover { background: #fafafa; }
+select:hover, input:not([type]):hover, input[type="date"]:not(:disabled):hover, textarea:hover { background: #fafafa; }
 select:disabled, input:disabled, textarea:disabled { background: var(--painel); color: var(--aco); cursor: not-allowed; }
 textarea { resize: vertical; line-height: 1.5; caret-color: var(--tinta); }
 textarea::placeholder, input::placeholder { color: #6e747a; }
@@ -425,6 +433,9 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   .celulas dd { font-size: 1.5rem; }
   .celulas div { padding: 0 1rem; }
   .linha { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .periodo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { PERIODO_VAZIO, periodoTexto } from "@/lib/periodo";
 import { ESTADO_INICIAL, MSG_ERRO, reduzir, type EventoGerar } from "@/lib/estado";
 import type { ModeloPlano } from "@/lib/templates";
 import { Canhoto } from "./Canhoto";
@@ -8,7 +9,7 @@ import { Cartao } from "./Cartao";
 import { Formulario, type DadosFormulario } from "./Formulario";
 
 function padroes(m: ModeloPlano, texto = ""): DadosFormulario {
-  return { template: m.nome, turma: m.turmas[0], etapa: m.etapas?.[0] ?? "", periodo: "", texto };
+  return { template: m.nome, turma: m.turmas[0], etapa: m.etapas?.[0] ?? "", periodo: PERIODO_VAZIO, texto };
 }
 
 export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
@@ -38,7 +39,7 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
     setSegundos(0);
     const corpo: Record<string, string> = { template: modelo.nome, turma: dados.turma, texto: dados.texto };
     if (modelo.entradas.includes("etapa")) corpo.etapa = dados.etapa;
-    if (modelo.entradas.includes("periodo")) corpo.periodo = dados.periodo;
+    if (modelo.entradas.includes("periodo")) corpo.periodo = periodoTexto(dados.periodo);
     try {
       const r = await fetch("/api/gerar", {
         method: "POST",
@@ -75,7 +76,7 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
     ? Object.entries(estado.plano.cabecalho)
     : [
         ["Turma", dados.turma],
-        modelo.entradas.includes("etapa") ? ["Etapa", dados.etapa] : ["Período", dados.periodo.trim()],
+        modelo.entradas.includes("etapa") ? ["Etapa", dados.etapa] : ["Período", periodoTexto(dados.periodo)],
       ];
 
   return (
