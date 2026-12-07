@@ -164,6 +164,9 @@ então o `logs.sqlite` que já existe na VPS precisaria de um `ALTER TABLE gerac
 
 ## 4. Calendário do período no plano semanal (decisão do autor: opção A)
 
+**Implementado em 2026-12-07** (plano `docs/superpowers/plans/2026-12-07-calendario-periodo.md`; regras em
+`web/lib/periodo.ts`). Abaixo de 400px, Início e Fim ficam um embaixo do outro.
+
 ### Intenção
 Hoje o período é digitado ("30/11 a 04/12"). Com o calendário, ela escolhe a data de início e a de fim.
 

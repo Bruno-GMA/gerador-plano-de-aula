@@ -68,7 +68,7 @@ mesma tela (usável, esforço de uso 1–5, comentário). Essa avaliação é o 
 **Formulário**
 - Os campos vêm do `x-template` de cada schema:
   - `turmas`;
-  - `etapas` (só no plano de Unidade) ou `periodo` como texto livre (só no semanal), conforme `entradas`;
+  - `etapas` (só no plano de Unidade) ou `periodo` (só no semanal; desde 2026-12-07 escolhido em dois campos de data, Início e Fim, e enviado como `dd/mm a dd/mm`; ver `web/lib/periodo.ts`), conforme `entradas`;
   - `prompt_texto_livre`, que dá o rótulo da caixa de texto ("Como pensei o bimestre" ou "Como pensei a semana").
 - O aviso para não escrever nomes de alunos fica sempre visível, junto da caixa de texto.
 
