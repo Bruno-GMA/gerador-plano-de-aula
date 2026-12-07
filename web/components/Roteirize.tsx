@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useEffect, useReducer, useState } from "react";
 import { PERIODO_VAZIO, periodoTexto } from "@/lib/periodo";
 import { ESTADO_INICIAL, MSG_ERRO, reduzir, type EventoGerar } from "@/lib/estado";
@@ -72,6 +73,14 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
     }
   }
 
+  async function sair() {
+    // Mesmo se a rede falhar, segue para /entrar: sem cookie válido o proxy pede login de novo.
+    await fetch("/api/sair", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
+    // Recarga completa de propósito: descarta o estado da tela e passa pelo proxy.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    location.assign("/entrar");
+  }
+
   const celulas: [string, string][] = estado.plano
     ? Object.entries(estado.plano.cabecalho)
     : [
@@ -84,6 +93,10 @@ export function Roteirize({ modelos }: { modelos: ModeloPlano[] }) {
       <header className="topo">
         <h1>Roteirize</h1>
         <p>Língua Portuguesa · 6º e 7º ano</p>
+        <button type="button" className="sair" onClick={sair} disabled={ocupado}>
+          <LogOut aria-hidden size={16} strokeWidth={2.25} />
+          Sair
+        </button>
       </header>
       <main className="mesa">
         <Formulario
