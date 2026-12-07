@@ -52,3 +52,12 @@ describe("checarPeriodo / periodoTexto", () => {
     expect(checarPeriodo(p("", ""))).toEqual({});
   });
 });
+
+describe("ano fora do intervalo (ano de 2 dígitos digitado)", () => {
+  it("sextaDaSemana usa o calendário do próprio ano", () => expect(sextaDaSemana("0026-12-01")).toBe("0026-12-04"));
+  it("ano fora de 2000–2099 é erro e não gera texto", () => {
+    const p = mudarInicio(PERIODO_VAZIO, "0026-12-01");
+    expect(checarPeriodo(p)).toEqual({ erro: "Confira o ano das datas" });
+    expect(periodoTexto(p)).toBe("");
+  });
+});

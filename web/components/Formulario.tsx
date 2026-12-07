@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { checarPeriodo, mudarFim, mudarInicio, periodoTexto, type Periodo } from "@/lib/periodo";
+import { DATA_MAX, DATA_MIN, checarPeriodo, mudarFim, mudarInicio, periodoTexto, type Periodo } from "@/lib/periodo";
 import type { ModeloPlano } from "@/lib/templates";
 
 export type DadosFormulario = { template: string; turma: string; etapa: string; periodo: Periodo; texto: string };
@@ -81,6 +81,8 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
               <input
                 type="date"
                 value={dados.periodo.inicio}
+                min={DATA_MIN}
+                max={DATA_MAX}
                 onChange={(ev) => onMudar({ ...dados, periodo: mudarInicio(dados.periodo, ev.target.value) })}
               />
             </label>
@@ -89,7 +91,8 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
               <input
                 type="date"
                 value={dados.periodo.fim}
-                min={dados.periodo.inicio || undefined}
+                min={dados.periodo.inicio >= DATA_MIN ? dados.periodo.inicio : DATA_MIN}
+                max={DATA_MAX}
                 onChange={(ev) => onMudar({ ...dados, periodo: mudarFim(dados.periodo, ev.target.value) })}
                 aria-invalid={checagem.erro ? true : undefined}
                 aria-describedby={checagem.erro || checagem.aviso ? "periodo-msg" : undefined}
