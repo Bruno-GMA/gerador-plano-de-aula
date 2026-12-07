@@ -47,7 +47,7 @@ Next.js (front + rotas de API, TypeScript)
    ├─ SQLite: BNCC filtrada (Língua Portuguesa: EF06LP, EF07LP, EF67LP, EF69LP)
    ├─ SQLite: tabela de logs de geração e avaliação (§7)
    └─ llama-server (llama.cpp), API compatível com OpenAI, com gramática/JSON schema
-Easypanel (Docker Swarm + Traefik) publica o Next.js: domínio, HTTPS e Basic Auth.
+Easypanel (Docker Swarm + Traefik) publica o Next.js: domínio e HTTPS (sem Basic Auth; o login é do app).
 llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do benchmark.
 ```
 
@@ -63,8 +63,8 @@ llama-server fica FORA do Easypanel: serviço systemd na VPS, mesmo binário do 
 - **Sem Nest.js e sem FastAPI na fase 1.** O FastAPI pode entrar na fase 2, para scripts de avaliação em Python.
 - llama.cpp compilado nativamente em aarch64 (`-DGGML_NATIVE=ON`). **Registrar o commit/build** em todo log.
 - Autenticação simples (a usuária é uma só), mas nada de endpoint aberto na internet sem proteção.
-  O Basic Auth do Easypanel (aba Security do app) protege o domínio; a doc avisa que ele não substitui
-  autorização na aplicação, então as rotas de API também devem exigir a sessão/credencial.
+  O app tem login próprio (página `/entrar`, cookie de sessão assinado); todas as páginas e rotas de API exigem a
+  sessão. O Basic Auth do Easypanel não é mais usado.
 
 ## 5. Dados da BNCC
 
@@ -204,6 +204,6 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 3. Importação e validação da BNCC (§5).
 4. Schema provisório + pipeline (§6) com logs (§7).
 5. Front em Next.js com streaming da tabela e formulário de avaliação (usável e dificuldade).
-6. Deploy: CI gera imagem arm64 no GHCR → app no Easypanel (domínio + HTTPS + Basic Auth); llama-server como
+6. Deploy: CI gera imagem arm64 no GHCR → app no Easypanel (domínio + HTTPS; sem Basic Auth, o login é do app); llama-server como
    serviço systemd no host. Liberar 80/443 na Security List da OCI e no iptables do Ubuntu (imagens da Oracle bloqueiam).
 7. Uso real por algumas semanas → métricas para o post (tempo médio, % de planos usáveis, custo, N avaliado).

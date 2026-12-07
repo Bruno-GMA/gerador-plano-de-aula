@@ -68,7 +68,7 @@ mesma tela (usável, esforço de uso 1–5, comentário). Essa avaliação é o 
 **Formulário**
 - Os campos vêm do `x-template` de cada schema:
   - `turmas`;
-  - `etapas` (só no plano de Unidade) ou `periodo` como texto livre (só no semanal), conforme `entradas`;
+  - `etapas` (só no plano de Unidade) ou `periodo` (só no semanal; desde 2026-12-07 escolhido em dois campos de data, Início e Fim, e enviado como `dd/mm a dd/mm`; ver `web/lib/periodo.ts`), conforme `entradas`;
   - `prompt_texto_livre`, que dá o rótulo da caixa de texto ("Como pensei o bimestre" ou "Como pensei a semana").
 - O aviso para não escrever nomes de alunos fica sempre visível, junto da caixa de texto.
 
@@ -165,16 +165,23 @@ A tela junta os trechos e lê o JSON parcial para mostrar cada campo enquanto el
   - `LLAMA_URL`;
   - `BNCC_DB` e `LOGS_DB`;
   - `PROC_ROOT`, `BUILD_INFO`, `BENCH_LOCK` e `GERADOR_HOST`;
-  - `APP_USUARIO` e `APP_SENHA`.
+  - `APP_USUARIO`, `APP_SENHA` e `APP_SEGREDO_SESSAO` (≥ 32 caracteres).
 - Sem valor definido, cada variável assume o padrão do computador do autor, para o desenvolvimento local.
 
 ## Autenticação
 
-- Um middleware do Next.js exige Basic Auth (`APP_USUARIO`/`APP_SENHA`) em **todas** as rotas, página e API, e compara
-  as credenciais em tempo constante.
-- Em produção, o Basic Auth do Easypanel fica na frente com as mesmas credenciais. O Traefik repassa o cabeçalho, e a
-  aplicação confere de novo, como pede o §4.
-- Sem `APP_SENHA` definida, a aplicação se recusa a subir, a menos que esteja em modo de desenvolvimento.
+> Atualizado em 2026-12-07: o Basic Auth foi substituído por login próprio (spec `2026-12-02-melhorias-futuras-design.md`, seção 1).
+
+- Página `/entrar` e cookie `sessao` assinado (HMAC-SHA256 com `APP_SEGREDO_SESSAO`, `HttpOnly`, `SameSite=Lax`,
+  `Secure` fora do desenvolvimento, 30 dias). O `proxy.ts` exige a sessão em **todas** as rotas, página e API; as rotas
+  de API conferem de novo, como pede o §4. Usuário e senha (`APP_USUARIO`/`APP_SENHA`) são comparados em tempo constante.
+- 5 erros por IP em 15 min dão 429 (contador em memória). No Traefik o IP é a última entrada do `X-Forwarded-For`. Sob `next start`/`next dev` o
+  cabeçalho sempre existe (o Next o preenche com o IP do socket); a espera de 1 s é só um fallback. A porta 3000 não
+  pode ser exposta direto: o cliente mandaria o próprio `X-Forwarded-For` e trocaria a última entrada a cada tentativa,
+  escapando do bloqueio.
+- O Basic Auth do Easypanel **não é mais usado**: retirar da aba Security no deploy.
+- Sem `APP_SENHA` ou sem `APP_SEGREDO_SESSAO` válido, tudo responde 500, a menos que seja `next dev` sem `APP_SENHA`
+  (tudo liberado).
 
 ## Exigências para o passo 6 (deploy), registradas aqui
 
@@ -215,7 +222,7 @@ A tela junta os trechos e lê o JSON parcial para mostrar cada campo enquanto el
 - A avaliação só aparece em geração `ok`.
 - Uma geração por vez (409). A geração continua se a aba fechar.
 - O texto vai por stdin. O Node não toca nos bancos.
-- O Next.js também exige Basic Auth, com as mesmas credenciais do Easypanel.
+- O Next.js tem login próprio por cookie de sessão (2026-12-07); o Basic Auth do Easypanel não é mais usado.
 
 ## Deixado para quem implementar
 

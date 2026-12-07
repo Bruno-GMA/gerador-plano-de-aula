@@ -255,6 +255,7 @@ O picote é a forma-assinatura: tracejado de 2px em aço claro entre segmentos e
 - **Estilo:** borda de 2px em tinta, cantos de 6px, fundo branco, 10px por 12px, texto de 1rem. Select com seta desenhada à direita; textarea redimensionável na vertical.
 - **Hover:** fundo quase branco. **Foco:** contorno amarelo de 3px com afastamento de 2px e um halo em tinta (vale para todo elemento focável).
 - **Desabilitado:** fundo painel, texto aço, cursor proibido.
+- **Data (período do semanal):** dois campos nativos lado a lado (Início e Fim) sob a legenda Período, mesmo estilo dos outros campos e ícone de calendário do navegador; um embaixo do outro abaixo de 400px. Fim antes do início: borda e mensagem curta em erro; intervalo longo: nota em aço, sem bloquear.
 - **Opção segmentada (modelo de plano):** duas metades coladas com borda de 2px; marcada fica em tinta com texto branco; cada opção mostra o nome em condensada e a rede em texto menor.
 
 ### Segmento do plano (assinatura)
@@ -264,7 +265,11 @@ Cada campo do modelo da rede é um segmento: rótulo em condensada aço no alto,
 Bloco ardósia preso ao pé do cartão pelo picote com furos. Rótulos em aço claro; escolhas Sim/Não e esforço 1 a 5 em grupos segmentados com borda aço claro, marcadas em amarelo; comentário em textarea escuro; ENVIAR AVALIAÇÃO menor (1rem). Depois de enviado, colapsa para uma linha de confirmação.
 
 ### Navigation
-Não há navegação: a barra superior em tinta traz só a marca ROTEIRIZE em condensada caixa alta e o recorte (componente, anos) em aço claro.
+Não há navegação: a barra superior em tinta traz a marca ROTEIRIZE em condensada caixa alta, o recorte (componente, anos) em aço claro e o botão Sair.
+- **Sair:** botão à direita da barra (`margin-left: auto`), transparente, texto branco em condensada caixa alta de 0.9375rem, borda de 2px em aço, cantos de 4px e ícone; hover em ardósia com borda em aço claro; desabilitado em aço. Alturas compensadas para não aumentar a barra.
+
+### Tela de entrada
+Um cartão único (máx. 24rem), alinhado ao topo e centrado na mesa, com papel de superfície, borda de 2px em tinta, cantos de 6px, sem sombra e 24px de margem interna. Campos Usuário e Senha no estilo dos outros inputs; botão primário ENTRAR em amarelo sinal (o mesmo do GERAR PLANO). Erro ("Usuário ou senha incorretos", "Muitas tentativas…") em texto de 0.875rem, peso 600, na cor de erro, com `role="alert"`, e os campos ganham borda em erro (`aria-invalid`). O cartão fica no topo fixo para a mensagem não fazê-lo pular.
 
 ## Do's and Don'ts
 

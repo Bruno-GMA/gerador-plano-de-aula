@@ -208,9 +208,23 @@ scripts/dev-web.sh --fake            # abre em http://localhost:3000
 scripts/dev-web.sh
 ```
 
-Variáveis: `.env.example` (no computador, copie para `web/.env.local`). Em `next dev` sem `APP_SENHA` a senha é
-dispensada; em produção, sem `APP_SENHA` tudo responde 500. Todas as rotas exigem Basic Auth com
-`APP_USUARIO`/`APP_SENHA` (as mesmas do Basic Auth do Easypanel). Uma geração por vez (a segunda recebe 409).
+Variáveis: `.env.example` (no computador, copie para `web/.env.local`). Em `next dev` sem `APP_SENHA` o login é
+dispensado e `/entrar` redireciona para `/`; para ver a tela de login localmente, defina `APP_USUARIO`, `APP_SENHA` e
+`APP_SEGREDO_SESSAO` em `web/.env.local`. Em produção, sem `APP_SENHA` ou sem `APP_SEGREDO_SESSAO` válido (≥ 32
+caracteres, `openssl rand -base64 48`) tudo responde 500.
+
+Login: página `/entrar` com `APP_USUARIO`/`APP_SENHA` e cookie de sessão assinado (HMAC-SHA256, `HttpOnly`,
+`SameSite=Lax`, `Secure` fora do `next dev`, 30 dias); todas as páginas e rotas de API exigem a sessão. Botão "Sair" na
+barra superior. Depois de 5 erros por IP em 15 min, a 6ª tentativa recebe 429; o contador fica em memória e zera quando o
+app reinicia. O IP é a última entrada do `X-Forwarded-For` (a do Traefik); o Next sempre preenche o cabeçalho (com o IP do
+socket, se faltar), então a porta 3000 nunca pode ficar exposta direto: o cliente mandaria o próprio `X-Forwarded-For`,
+trocando a última entrada a cada tentativa, e escaparia do bloqueio. Só atrás do Traefik. "Sair" apaga o cookie só
+neste navegador (a sessão não tem estado no servidor): para derrubar todas as sessões (cookie vazado), troque
+`APP_SEGREDO_SESSAO`. No deploy: retirar o Basic Auth da aba Security do Easypanel, comparar o IP que o app vê com o IP
+real do cliente (se o Traefik estiver em modo ingress no Swarm, ele pode ver um único IP interno para todos, e 5 erros de
+qualquer pessoa trancariam a professora por 15 min) e confirmar que o Traefik não confia em `X-Forwarded-For` mandado
+pelo cliente; usar HTTPS (o cookie `Secure` não funciona sem ele fora de `localhost`).
+Uma geração por vez (a segunda recebe 409).
 
 Para o deploy (passo 6), o contêiner precisa do `/proc` do host montado só leitura (`PROC_ROOT=/host/proc`), do
 `build-info.json` do llama.cpp, do lock do benchmark, de `/srv/gerador/data/` com escrita e de `GERADOR_HOST`; a

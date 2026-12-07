@@ -1,4 +1,4 @@
-import { recusa } from "@/lib/auth";
+import { recusaApi } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { iniciarGeracao } from "@/lib/gerador";
 import { modelos } from "@/lib/modelos";
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  const negado = recusa(req.headers.get("authorization"));
+  const negado = recusaApi(req);
   if (negado) return negado;
   const corpo: unknown = await req.json().catch(() => null);
   const v = validarGeracao(corpo, modelos());

@@ -70,6 +70,53 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 0.875rem;
 }
 
+/* Sair: discreto na barra, à direita */
+.sair {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--fonte-rotulo), sans-serif;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: transparent;
+  color: #fff;
+  border: 2px solid var(--aco);
+  border-radius: 4px;
+  padding: 0.1875rem 0.625rem;
+  line-height: 1.25;
+  margin-block: -0.25rem; /* não aumenta a altura da barra */
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sair:hover:not(:disabled) { background: var(--ardosia); border-color: var(--aco-claro); }
+.sair:disabled { color: var(--aco); border-color: #3a4048; cursor: not-allowed; }
+
+/* Entrada: um cartão pequeno no meio da mesa */
+.mesa-entrar {
+  flex: 1;
+  display: grid;
+  /* Topo fixo (não centro): a mensagem de erro não faz o cartão pular. */
+  place-items: start center;
+  padding: clamp(2rem, 20vh, 12rem) 1rem 4rem;
+}
+.entrar {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--superficie);
+  border: 2px solid var(--tinta);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.entrar input[aria-invalid="true"] { border-color: var(--erro); }
+.entrar .gerar { margin-top: 0.25rem; }
+
 /* Mesa: formulário | cartão */
 .mesa {
   flex: 1;
@@ -122,7 +169,7 @@ legend { font-size: 0.8125rem; color: var(--aco); margin-bottom: 0.375rem; paddi
 .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .campo { display: flex; flex-direction: column; gap: 0.375rem; }
 .campo > span:not(.select) { font-size: 0.8125rem; color: var(--aco); }
-select, input:not([type]), textarea {
+select, input:not([type]), input[type="password"], input[type="date"], textarea {
   border: 2px solid var(--tinta);
   border-radius: var(--r);
   background: var(--superficie);
@@ -131,10 +178,18 @@ select, input:not([type]), textarea {
   width: 100%;
 }
 .select { position: relative; display: block; }
+/* Período do plano semanal: início e fim lado a lado, na linha inteira */
+.periodo { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.75rem; }
+.periodo .campo { min-width: 0; }
+.periodo legend { grid-column: 1 / -1; }
+.periodo .erro-campo, .periodo .nota { grid-column: 1 / -1; margin-top: 0.5rem; }
+input[type="date"] { min-width: 0; min-height: 2.875rem; padding-right: 0.5rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+input[type="date"][aria-invalid="true"] { border-color: var(--erro); }
+.erro-campo { font-size: 0.875rem; font-weight: 600; color: var(--erro); }
 .select select { appearance: none; padding-right: 2.5rem; cursor: pointer; }
 .select svg { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .select:has(select:disabled) svg { color: var(--aco); }
-select:hover, input:not([type]):hover, textarea:hover { background: #fafafa; }
+select:hover, input:not([type]):not(:disabled):hover, input[type="password"]:not(:disabled):hover, input[type="date"]:not(:disabled):hover, textarea:hover { background: #fafafa; }
 select:disabled, input:disabled, textarea:disabled { background: var(--painel); color: var(--aco); cursor: not-allowed; }
 textarea { resize: vertical; line-height: 1.5; caret-color: var(--tinta); }
 textarea::placeholder, input::placeholder { color: #6e747a; }
@@ -414,6 +469,8 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   .mesa { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
   .formulario { position: static; }
   .topo { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  /* Com o Sair, o subtítulo desce para a segunda linha e o Sair fica ao lado do nome. */
+  .topo:has(.sair) p { order: 1; flex-basis: 100%; }
   .rodape { padding: 1rem; }
 }
 @media (max-width: 640px) {
@@ -425,6 +482,9 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   .celulas dd { font-size: 1.5rem; }
   .celulas div { padding: 0 1rem; }
   .linha { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .periodo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

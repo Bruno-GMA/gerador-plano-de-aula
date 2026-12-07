@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { DATA_MAX, DATA_MIN, checarPeriodo, mudarFim, mudarInicio, periodoTexto, type Periodo } from "@/lib/periodo";
 import type { ModeloPlano } from "@/lib/templates";
 
-export type DadosFormulario = { template: string; turma: string; etapa: string; periodo: string; texto: string };
+export type DadosFormulario = { template: string; turma: string; etapa: string; periodo: Periodo; texto: string };
 
 type Props = {
   modelos: ModeloPlano[];
@@ -19,11 +20,12 @@ export const TEXTO_MAX = 4000;
 
 export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano }: Props) {
   const modelo = modelos.find((m) => m.nome === dados.template) ?? modelos[0];
-  const muda = (campo: keyof DadosFormulario) => (ev: { target: { value: string } }) =>
+  const muda = (campo: "template" | "turma" | "etapa" | "texto") => (ev: { target: { value: string } }) =>
     onMudar({ ...dados, [campo]: ev.target.value });
   const pronto =
     dados.texto.trim().length > 0 &&
-    (!modelo.entradas.includes("periodo") || dados.periodo.trim().length > 0);
+    (!modelo.entradas.includes("periodo") || periodoTexto(dados.periodo) !== "");
+  const checagem = checarPeriodo(dados.periodo);
 
   return (
     <form
@@ -72,10 +74,41 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
           </label>
         )}
         {modelo.entradas.includes("periodo") && (
-          <label className="campo">
-            <span>Período</span>
-            <input value={dados.periodo} onChange={muda("periodo")} placeholder="ex.: 30/11 a 04/12" maxLength={60} disabled={ocupado} />
-          </label>
+          <fieldset className="periodo" disabled={ocupado}>
+            <legend>Período</legend>
+            <label className="campo">
+              <span>Início</span>
+              <input
+                type="date"
+                value={dados.periodo.inicio}
+                min={DATA_MIN}
+                max={DATA_MAX}
+                onChange={(ev) => onMudar({ ...dados, periodo: mudarInicio(dados.periodo, ev.target.value) })}
+              />
+            </label>
+            <label className="campo">
+              <span>Fim</span>
+              <input
+                type="date"
+                value={dados.periodo.fim}
+                min={dados.periodo.inicio >= DATA_MIN ? dados.periodo.inicio : DATA_MIN}
+                max={DATA_MAX}
+                onChange={(ev) => onMudar({ ...dados, periodo: mudarFim(dados.periodo, ev.target.value) })}
+                aria-invalid={checagem.erro ? true : undefined}
+                aria-describedby={checagem.erro || checagem.aviso ? "periodo-msg" : undefined}
+              />
+            </label>
+            {checagem.erro && (
+              <p id="periodo-msg" role="alert" className="erro-campo">
+                {checagem.erro}
+              </p>
+            )}
+            {!checagem.erro && checagem.aviso && (
+              <p id="periodo-msg" className="nota">
+                {checagem.aviso}
+              </p>
+            )}
+          </fieldset>
         )}
       </div>
 
