@@ -30,7 +30,7 @@ oficial.
 - Nunca digitar nomes de alunos (a tela avisa). Nada de dados sensíveis.
 - O modelo nunca escreve a descrição de uma habilidade: só o código; a descrição é a oficial do banco.
 - Sem histórico de planos; a avaliação é feita logo depois de colar.
-- Acesso protegido por senha (Basic Auth); uma geração por vez.
+- Acesso protegido por login (página `/entrar`, cookie de sessão); uma geração por vez.
 
 ## Brand Commitments
 - Nome: **Roteirize** (escolhido pelo autor em 2026-12-02).

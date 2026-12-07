@@ -21,6 +21,10 @@ Toda tela nova ou mudança visual passa pela skill `impeccable`, seguindo o `DES
 
 ## 1. Tela de login (decisão do autor: opção A)
 
+**Implementado em 2026-12-07** (plano: `docs/superpowers/plans/2026-12-07-tela-login.md`). Pendente no deploy:
+retirar o Basic Auth da aba Security do Easypanel; conferir se o Traefik manda `X-Forwarded-For`; usar HTTPS (o cookie
+`Secure` exige HTTPS fora de `localhost`).
+
 ### Intenção
 Hoje a senha é pedida por uma janela do próprio navegador (Basic Auth), duas vezes em produção: no Easypanel e no
 app. A ideia é uma tela de entrada do próprio Roteirize, mais amigável para a professora, mantendo uma usuária só.

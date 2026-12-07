@@ -266,6 +266,10 @@ Bloco ardósia preso ao pé do cartão pelo picote com furos. Rótulos em aço c
 
 ### Navigation
 Não há navegação: a barra superior em tinta traz só a marca ROTEIRIZE em condensada caixa alta e o recorte (componente, anos) em aço claro.
+- **Sair:** botão à direita da barra (`margin-left: auto`), transparente, texto branco em condensada caixa alta de 0.9375rem, borda de 2px em aço, cantos de 4px e ícone; hover em ardósia com borda em aço claro; desabilitado em aço. Alturas compensadas para não aumentar a barra.
+
+### Tela de entrada
+Um cartão único (máx. 24rem), alinhado ao topo e centrado na mesa, com papel de superfície, borda de 2px em tinta, cantos de 6px, sem sombra e 24px de margem interna. Campos Usuário e Senha no estilo dos outros inputs; botão primário ENTRAR em amarelo sinal (o mesmo do GERAR PLANO). Erro ("Usuário ou senha incorretos", "Muitas tentativas…") em texto de 0.875rem, peso 600, na cor de erro, com `role="alert"`, e os campos ganham borda em erro (`aria-invalid`). O cartão fica no topo fixo para a mensagem não fazê-lo pular.
 
 ## Do's and Don'ts
 
