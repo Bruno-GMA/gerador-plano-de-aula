@@ -51,7 +51,10 @@ export function voltaSegura(v: string | null | undefined): string {
   }
   if (u.origin !== "http://x") return "/";
   if (u.pathname === "/entrar" || u.pathname.startsWith("/entrar/")) return "/";
-  return u.pathname + u.search + u.hash;
+  const saida = u.pathname + u.search + u.hash;
+  // A normalização colapsa `/.//x` em `//x` (protocolo relativo): confere o resultado final.
+  if (saida.startsWith("//") || saida.startsWith("/\\")) return "/";
+  return saida;
 }
 
 /** Atrás do Traefik, a última entrada do X-Forwarded-For é a que o proxy acrescentou (as anteriores o cliente pode forjar). */
