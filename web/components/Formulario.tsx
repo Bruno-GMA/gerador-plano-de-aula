@@ -128,7 +128,7 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
             <button
               type="button"
               className="falar"
-              aria-pressed={voz.gravando}
+              data-gravando={voz.gravando || undefined}
               aria-describedby="voz-servico"
               disabled={ocupado}
               onClick={voz.gravando ? voz.parar : voz.iniciar}
@@ -139,6 +139,12 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
             </button>
           )}
         </div>
+        {voz.disponivel && (
+          // só o estado é anunciado: ler o parcial em voz alta seria captado pelo próprio microfone
+          <p role="status" className="so-leitor">
+            {voz.gravando ? "Gravando" : ""}
+          </p>
+        )}
         {voz.disponivel && (
           <p id="voz-servico" className="voz-servico">
             {voz.aviso}
@@ -155,7 +161,7 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
           aria-describedby="aviso-nomes"
         />
         {voz.gravando && (
-          <p className="parcial" aria-live="polite">
+          <p className="parcial">
             {voz.parcial || "Ouvindo…"}
           </p>
         )}

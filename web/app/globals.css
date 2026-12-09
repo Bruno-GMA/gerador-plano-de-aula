@@ -216,9 +216,9 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   transition: background 160ms var(--ease);
 }
 .falar:hover:not(:disabled) { background: var(--painel); }
-.falar[aria-pressed="true"] { background: var(--alerta); }
-.falar[aria-pressed="true"]:hover:not(:disabled) { background: #ffe14d; }
-.falar:disabled { background: transparent; border-color: var(--fio); color: var(--aco); cursor: not-allowed; }
+.falar[data-gravando] { background: var(--alerta); }
+.falar[data-gravando]:hover:not(:disabled) { background: #ffe14d; }
+.falar:disabled { background: transparent; border-color: var(--fio); color: var(--aco-claro); cursor: not-allowed; }
 .gravando {
   width: 0.5rem;
   height: 0.5rem;
@@ -227,6 +227,7 @@ textarea::placeholder, input::placeholder { color: #6e747a; }
   animation: gravando 1.2s var(--ease) infinite;
 }
 @keyframes gravando { 50% { opacity: 0.4; transform: scale(0.75); } }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .voz-servico { font-size: 0.8125rem; color: var(--aco); margin-top: -0.25rem; }
 .parcial { font-size: 0.9375rem; line-height: 1.5; color: var(--aco); min-height: 1.5em; overflow-wrap: anywhere; }
 
