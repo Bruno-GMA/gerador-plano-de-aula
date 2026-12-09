@@ -109,6 +109,16 @@ segmentos viram uma coluna só (conferido em 390px). O computador continua sendo
 
 ## 3. Entrada por voz no texto livre (decisão do autor: opção A)
 
+**Implementado em 2026-12-09** (branch `feat/entrada-voz`; lógica em `web/lib/voz.ts`, tela em
+`web/components/useDitado.ts` e `Formulario.tsx`). Detalhes que ficaram com a implementação:
+- O Chrome atual expõe `SpeechRecognition` sem prefixo; o código usa esse construtor e, na falta dele, o `webkit…`.
+- O aviso de quem transcreve fica numa linha logo abaixo do rótulo e do botão (a coluna de 26rem não comporta os três
+  lado a lado).
+- Dois erros a mais: `audio-capture` ("Nenhum microfone encontrado. Confira se ele está ligado.") e qualquer outro
+  código ("Não foi possível reconhecer a voz. Digite ou tente de novo."). `aborted` não mostra mensagem.
+- Enquanto grava e nada foi reconhecido ainda, a linha do parcial mostra "Ouvindo…".
+- Falta testar com microfone de verdade, em HTTPS, no Chrome e no Edge.
+
 ### Intenção
 Em vez de digitar "Como pensei a semana/o bimestre", ela fala, e o texto aparece na caixa.
 

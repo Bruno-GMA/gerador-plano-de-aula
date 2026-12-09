@@ -36,7 +36,7 @@ h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Rótulos do cartão: condensada, caixa alta, espaçada. Códigos e relógio: mono tabular. */
-.rotulo, .campo > span:not(.select), legend, .segmento h3, .canhoto h2, .status, .celulas dt, .cortado {
+.rotulo, .campo > span:not(.select), .texto-topo label, legend, .segmento h3, .canhoto h2, .status, .celulas dt, .cortado {
   font-family: var(--fonte-rotulo), sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -193,6 +193,43 @@ select:hover, input:not([type]):not(:disabled):hover, input[type="password"]:not
 select:disabled, input:disabled, textarea:disabled { background: var(--painel); color: var(--aco); cursor: not-allowed; }
 textarea { resize: vertical; line-height: 1.5; caret-color: var(--tinta); }
 textarea::placeholder, input::placeholder { color: #6e747a; }
+
+/* Entrada por voz: o botão fica ao lado do rótulo do texto e só acende (amarelo) enquanto grava */
+.texto-topo { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.125rem; }
+.texto-topo label { font-size: 0.8125rem; color: var(--aco); }
+.falar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  font-family: var(--fonte-rotulo), sans-serif;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 4px;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  transition: background 160ms var(--ease);
+}
+.falar:hover:not(:disabled) { background: var(--painel); }
+.falar[data-gravando] { background: var(--alerta); }
+.falar[data-gravando]:hover:not(:disabled) { background: #ffe14d; }
+.falar:disabled { background: transparent; border-color: var(--fio); color: var(--aco-claro); cursor: not-allowed; }
+.gravando {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tinta);
+  animation: gravando 1.2s var(--ease) infinite;
+}
+@keyframes gravando { 50% { opacity: 0.4; transform: scale(0.75); } }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.voz-servico { font-size: 0.8125rem; color: var(--aco); margin-top: -0.25rem; }
+.parcial { font-size: 0.9375rem; line-height: 1.5; color: var(--aco); min-height: 1.5em; overflow-wrap: anywhere; }
 
 .aviso {
   font-weight: 600;

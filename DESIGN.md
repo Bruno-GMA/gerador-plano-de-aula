@@ -106,6 +106,15 @@ components:
     backgroundColor: "{colors.superficie}"
     textColor: "{colors.tinta}"
     rounded: "{rounded.sm}"
+  button-falar:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.sm}"
+    padding: "4px 12px"
+  button-falar-gravando:
+    backgroundColor: "{colors.alerta}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.sm}"
   input:
     backgroundColor: "{colors.superficie}"
     textColor: "{colors.tinta}"
@@ -166,7 +175,7 @@ O movimento é funcional e curto: o segmento ativo acende em amarelo-claro com u
 Uma paleta de painel de aeroporto: neutros frios de tinta a papel, mais um amarelo de sinalização que nunca é decoração.
 
 ### Primary
-- **Amarelo Sinal** (alerta): o único acento. Botão GERAR PLANO e ENVIAR AVALIAÇÃO, botão Copiar de segmento ainda não copiado, chip de status quando o plano está pronto, opção marcada no canhoto, seleção de texto e o anel de foco.
+- **Amarelo Sinal** (alerta): o único acento. Botão GERAR PLANO e ENVIAR AVALIAÇÃO, botão Copiar de segmento ainda não copiado, chip de status quando o plano está pronto, botão Falar enquanto grava, opção marcada no canhoto, seleção de texto e o anel de foco.
 - **Amarelo Aceso** (alerta-fundo): fundo do segmento que está sendo escrito agora e da faixa de aviso "Não escreva nomes de alunos."
 - **Tinta de Aviso** (alerta-tinta): texto sobre o amarelo-claro, no aviso e no rótulo do segmento ativo.
 
@@ -241,6 +250,7 @@ O picote é a forma-assinatura: tracejado de 2px em aço claro entre segmentos e
 - **Primário (GERAR PLANO, ENVIAR AVALIAÇÃO):** fundo amarelo sinal, texto em tinta, largura total no formulário, 14px por 16px. Hover clareia para #ffe14d; pressionado desce 1px; desabilitado vai para painel com texto aço e borda fio.
 - **Secundário:** fundo branco com borda em tinta; hover em painel. Depois de um plano pronto, o botão principal vira "GERAR OUTRO PLANO" nesta variante, para o amarelo ficar com os botões de copiar.
 - **Copiar:** compacto (5px por 12px, cantos de 4px), ícone de copiar a 18px e rótulo em caixa alta. Amarelo enquanto o segmento não foi copiado; troca o ícone por um visto e o texto por "Copiado" por 2 s; depois fica branco ("Copiar de novo"). Desabilitado durante a geração: transparente, borda fio, texto aço claro.
+- **Falar (voz):** mesmo formato do Copiar, ao lado do rótulo do texto livre, com o ícone de microfone a 16px. Parado é branco com borda em tinta (hover em painel); gravando vira "PARAR" em amarelo, com o ícone de microfone cortado e um ponto em tinta pulsando (parado com `prefers-reduced-motion`). Só existe quando o navegador tem reconhecimento de voz em contexto seguro; abaixo dele, em aço 13px, fica o aviso de quem transcreve o áudio, e o texto ainda não confirmado aparece em aço logo abaixo da caixa.
 
 ### Chips
 - **Status do cartão:** chip de 4px com borda de 2px no topo preto. Aguardando: borda aço, texto branco. Procurando/Escrevendo (com relógio): borda e texto amarelos. Pronto (com "copiados X de N"): fundo amarelo, texto tinta. Falhou: vermelho-claro.
