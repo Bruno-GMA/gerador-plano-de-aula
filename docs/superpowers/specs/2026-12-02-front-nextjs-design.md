@@ -140,6 +140,17 @@ texto em tamanho confortável, sem decoração.
 - Se o processo terminar sem emitir `fim` (banco inacessível, mais de um `llama-server`, exceção, processo morto), o
   Node sintetiza um `fim` com `status: "erro_servidor"`, `log_id: null` e uma mensagem genérica. O stderr vai para o
   log do contêiner sem o texto da professora.
+- **Log do servidor** (atualizado em 2026-12-09, branch `fix/melhoria-logs`): uma linha JSON por evento
+  (`web/lib/registro.ts`), com `ts`, `nivel` (`info`, `aviso`, `erro`) e `evento`. É o que o Easypanel mostra.
+  - `geracao_fim`: uma por geração, com `template`, `status` (também `sem_fim` e `nao_iniciou`), `log_id`,
+    `codigo_saida`, `duracao_ms` e `erro`; o fim do stderr (até 2.000 caracteres) só quando o status não é `ok`.
+  - `avaliacao_falhou`: `log_id` e o erro. O comentário da professora não entra.
+  - `config_verificada`: na partida (`web/instrumentation.ts`), confere sem abrir os SQLite se `APP_RAIZ` tem o
+    pipeline, se `BNCC_DB` pode ser lido, se `LOGS_DB` pode ser gravado e se `LLAMA_URL/props` responde, com os
+    caminhos absolutos. Motivo: em 2026-12-09, `BNCC_DB`/`LOGS_DB` relativos (resolvidos em `/app/data`, que não
+    existe na imagem) e `LLAMA_URL=127.0.0.1` (o próprio contêiner) só apareciam como "erro ao abrir um banco".
+  - O texto da professora e o comentário dela nunca vão para esse log (CLAUDE.md §7).
+- Banco inacessível agora vem no `fim` com qual banco e o caminho absoluto (`plano.pipeline.BancoInacessivel`).
 - O antiobjetivo "uma geração que não vira linha de log" vale para toda geração que **chega à recuperação**, como na
   spec do pipeline.
 
@@ -167,6 +178,9 @@ A tela junta os trechos e lê o JSON parcial para mostrar cada campo enquanto el
   - `PROC_ROOT`, `BUILD_INFO`, `BENCH_LOCK` e `GERADOR_HOST`;
   - `APP_USUARIO`, `APP_SENHA` e `APP_SEGREDO_SESSAO` (≥ 32 caracteres).
 - Sem valor definido, cada variável assume o padrão do computador do autor, para o desenvolvimento local.
+- **No contêiner (Easypanel)**, os padrões relativos não servem: `BNCC_DB=/srv/gerador/data/bncc.sqlite`,
+  `LOGS_DB=/srv/gerador/data/logs.sqlite` (o bind do host) e `LLAMA_URL=http://172.17.0.1:8080` (o llama-server
+  escuta na ponte `docker0`). Conferir a linha `config_verificada` no log depois de cada deploy.
 
 ## Autenticação
 
