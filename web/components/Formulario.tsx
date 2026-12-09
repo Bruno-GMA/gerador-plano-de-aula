@@ -1,8 +1,10 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Mic, MicOff } from "lucide-react";
+import { useEffect } from "react";
 import { DATA_MAX, DATA_MIN, checarPeriodo, mudarFim, mudarInicio, periodoTexto, type Periodo } from "@/lib/periodo";
 import type { ModeloPlano } from "@/lib/templates";
+import { useDitado } from "./useDitado";
 
 export type DadosFormulario = { template: string; turma: string; etapa: string; periodo: Periodo; texto: string };
 
@@ -26,13 +28,20 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
     dados.texto.trim().length > 0 &&
     (!modelo.entradas.includes("periodo") || periodoTexto(dados.periodo) !== "");
   const checagem = checarPeriodo(dados.periodo);
+  const voz = useDitado(dados.texto, TEXTO_MAX, (texto) => onMudar({ ...dados, texto }));
+  const { gravando, parar } = voz;
+  useEffect(() => {
+    if (ocupado && gravando) parar(); // a geração começou: nada de texto novo chegando no meio
+  }, [ocupado, gravando, parar]);
 
   return (
     <form
       className="formulario"
       onSubmit={(ev) => {
         ev.preventDefault();
-        if (pronto && !ocupado) onGerar();
+        if (!pronto || ocupado) return;
+        voz.parar(); // para antes de enviar; o que ainda estava sendo reconhecido fica de fora
+        onGerar();
       }}
     >
       <fieldset className="modelos" disabled={ocupado}>
@@ -112,9 +121,31 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
         )}
       </div>
 
-      <label className="campo texto">
-        <span>{modelo.rotuloTexto}</span>
+      <div className="campo texto">
+        <div className="texto-topo">
+          <label htmlFor="texto-livre">{modelo.rotuloTexto}</label>
+          {voz.disponivel && (
+            <button
+              type="button"
+              className="falar"
+              aria-pressed={voz.gravando}
+              aria-describedby="voz-servico"
+              disabled={ocupado}
+              onClick={voz.gravando ? voz.parar : voz.iniciar}
+            >
+              {voz.gravando ? <span className="gravando" aria-hidden /> : null}
+              {voz.gravando ? <MicOff aria-hidden size={16} strokeWidth={2.25} /> : <Mic aria-hidden size={16} strokeWidth={2.25} />}
+              {voz.gravando ? "Parar" : "Falar"}
+            </button>
+          )}
+        </div>
+        {voz.disponivel && (
+          <p id="voz-servico" className="voz-servico">
+            {voz.aviso}
+          </p>
+        )}
         <textarea
+          id="texto-livre"
           value={dados.texto}
           onChange={muda("texto")}
           maxLength={TEXTO_MAX}
@@ -123,9 +154,19 @@ export function Formulario({ modelos, dados, onMudar, onGerar, ocupado, temPlano
           placeholder="Escreva do seu jeito: o que quer trabalhar, com que textos, que atividades e como vai avaliar."
           aria-describedby="aviso-nomes"
         />
-      </label>
+        {voz.gravando && (
+          <p className="parcial" aria-live="polite">
+            {voz.parcial || "Ouvindo…"}
+          </p>
+        )}
+        {voz.erro && (
+          <p role="alert" className="erro-campo">
+            {voz.erro}
+          </p>
+        )}
+      </div>
       <p id="aviso-nomes" className="aviso">
-        Não escreva nomes de alunos.
+        {voz.disponivel ? "Não escreva nem fale nomes de alunos." : "Não escreva nomes de alunos."}
       </p>
 
       <button
