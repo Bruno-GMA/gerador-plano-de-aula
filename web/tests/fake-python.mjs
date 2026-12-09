@@ -1,5 +1,5 @@
 // Finge `python -m plano.gerar` e `python -m plano.logs` para os testes das rotas.
-// Comportamento de plano.gerar pelo --template: ok | lento | morre.
+// Comportamento de plano.gerar pelo --template: ok | lento | morre | falha.
 import fs from "node:fs";
 
 const argv = process.argv.slice(2);
@@ -32,6 +32,11 @@ process.stdin.on("end", async () => {
   emitir({ tipo: "trecho", texto: '{"habilidades": ["EF06' });
   if (modo === "morre") {
     process.stderr.write("Traceback: falha simulada\n");
+    process.exit(3);
+  }
+  if (modo === "falha") {
+    process.stderr.write("erro: banco da BNCC inacessível em /app/data/bncc.sqlite: unable to open database file\n");
+    emitir({ tipo: "fim", status: "erro_servidor", log_id: null, plano: null, erro: "banco da BNCC inacessível", avisos: [] });
     process.exit(3);
   }
   if (modo === "lento") await new Promise((r) => setTimeout(r, 400));

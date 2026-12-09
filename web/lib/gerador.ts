@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import type { Config } from "./config";
+import { registrar, type Nivel } from "./registro";
 import type { Avaliacao, EntradaGeracao } from "./validar";
 
 /** Uma geração por vez: são 2 núcleos e uma usuária. Solta quando o processo termina, não quando a aba fecha. */
@@ -40,6 +41,14 @@ function argumentosGerar(e: EntradaGeracao, cfg: Config): string[] {
   ];
 }
 
+const STDERR_MAX = 2000;
+
+function nivelDo(status: string): Nivel {
+  if (status === "ok" || status === "sem_candidatas") return "info";
+  if (status === "entrada_invalida" || status === "saida_invalida") return "aviso";
+  return "erro";
+}
+
 /** Inicia `plano.gerar --stream-json` e devolve o NDJSON dele; `null` se já houver uma geração em curso. */
 export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableStream<Uint8Array> | null {
   if (emCurso) return null;
@@ -47,6 +56,10 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
   const codificador = new TextEncoder();
   let aberto = true;
   let viuFim = false;
+  const inicio = Date.now();
+  // o que vai para o log do servidor; nunca o texto da professora
+  const resumo: Record<string, unknown> = { template: entrada.template };
+  let stderr = "";
 
   return new ReadableStream<Uint8Array>({
     start(controller) {
@@ -54,10 +67,15 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         if (aberto) controller.enqueue(codificador.encode(linha + "\n"));
       };
       let terminou = false;
-      const terminar = () => {
+      const terminar = (extra: Record<string, unknown> = {}) => {
         if (terminou) return;
         terminou = true;
         emCurso = false;
+        Object.assign(resumo, extra, { duracao_ms: Date.now() - inicio });
+        if (!viuFim) resumo.status ??= "sem_fim";
+        const status = String(resumo.status);
+        if (status !== "ok" && stderr) resumo.stderr = stderr;
+        registrar(nivelDo(status), "geracao_fim", resumo);
         if (!viuFim) enviar(JSON.stringify(FIM_SINTETICO));
         if (aberto) {
           aberto = false;
@@ -74,8 +92,7 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         });
       } catch (erro) {
         // argumento inválido (ex.: \0) ou grande demais: o spawn lança na hora; a trava não pode ficar presa
-        console.error(`plano.gerar não iniciou: ${(erro as Error).message}`);
-        terminar();
+        terminar({ status: "nao_iniciou", erro: (erro as Error).message });
         return;
       }
       let resto = "";
@@ -86,27 +103,25 @@ export function iniciarGeracao(entrada: EntradaGeracao, cfg: Config): ReadableSt
         for (const linha of linhas) {
           if (!linha.trim()) continue;
           try {
-            if ((JSON.parse(linha) as { tipo?: string }).tipo === "fim") viuFim = true;
+            const evento = JSON.parse(linha) as { tipo?: string; status?: string; log_id?: number | null; erro?: string };
+            if (evento.tipo === "fim") {
+              viuFim = true;
+              Object.assign(resumo, { status: evento.status, log_id: evento.log_id ?? null });
+              if (evento.erro) resumo.erro = evento.erro;
+            }
           } catch {
             continue; // linha que não é evento: não repassa
           }
           enviar(linha);
         }
       });
-      let stderr = "";
       proc.stderr!.setEncoding("utf-8");
       proc.stderr!.on("data", (d: string) => {
-        if (stderr.length < 500) stderr += d;
+        stderr = (stderr + d).slice(-STDERR_MAX); // o fim do stderr (ex.: a última linha de um traceback)
       });
       proc.stdin!.on("error", () => {}); // processo que morre antes de ler o stdin
-      proc.on("error", (erro) => {
-        console.error(`plano.gerar não iniciou: ${erro.message}`);
-        terminar();
-      });
-      proc.on("close", (codigo) => {
-        if (!viuFim) console.error(`plano.gerar saiu com código ${codigo} sem fim: ${stderr.slice(0, 500)}`);
-        terminar();
-      });
+      proc.on("error", (erro) => terminar({ status: "nao_iniciou", erro: erro.message }));
+      proc.on("close", (codigo, sinal) => terminar({ codigo_saida: codigo, ...(sinal ? { sinal } : {}) }));
       proc.stdin!.end(entrada.texto, "utf-8");
     },
     cancel() {
@@ -129,7 +144,7 @@ export function registrarAvaliacao(a: Avaliacao, cfg: Config): Promise<{ ok: boo
   ];
   return new Promise((resolve) => {
     const falhou = (motivo: string) => {
-      console.error(`plano.logs avaliar falhou: ${motivo.slice(0, 500)}`);
+      registrar("erro", "avaliacao_falhou", { log_id: a.log_id, erro: motivo.slice(-STDERR_MAX) });
       resolve({ ok: false, erro: "Não foi possível registrar a avaliação." });
     };
     try {
