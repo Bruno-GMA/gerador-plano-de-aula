@@ -121,6 +121,20 @@ class StreamJsonTest(unittest.TestCase):
         fim = json.loads(out.splitlines()[-1])
         self.assertEqual(codigo, 3)
         self.assertEqual((fim["status"], fim["log_id"]), ("erro_servidor", None))
+        # a mensagem diz qual banco e o caminho absoluto: foi o que faltou no deploy (caminho relativo errado)
+        self.assertIn("banco da BNCC", fim["erro"])
+        self.assertIn(str((Path(self.tmp.name) / "nao-existe.sqlite").resolve()), fim["erro"])
+
+    def test_stream_json_banco_de_logs_inacessivel_emite_fim(self):
+        bloqueio = Path(self.tmp.name) / "arquivo"
+        bloqueio.write_text("x")  # o "diretório" dos logs é um arquivo: não dá para criar o banco
+        codigo, out, err = self.rodar(porta_fechada(), "--stream-json", "--texto-stdin",
+                                      "--logs-db", str(bloqueio / "logs.sqlite"))
+        fim = json.loads(out.splitlines()[-1])
+        self.assertEqual(codigo, 3)
+        self.assertIn("banco de logs", fim["erro"])
+        self.assertIn(str(bloqueio / "logs.sqlite"), fim["erro"])
+        self.assertIn("banco de logs", err)
 
     def test_flags_de_host_chegam_ao_config(self):
         kws = []

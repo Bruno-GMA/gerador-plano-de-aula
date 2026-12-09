@@ -14,7 +14,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from plano.pipeline import Config, Entrada, EntradaInvalida, gerar
+from plano.pipeline import BancoInacessivel, Config, Entrada, EntradaInvalida, gerar
 
 CODIGOS = {"ok": 0, "sem_candidatas": 1, "saida_invalida": 1, "erro_servidor": 3}
 
@@ -78,10 +78,16 @@ def main(argv: list[str]) -> int:
         if args.stream_json:
             _fim("entrada_invalida", erro=str(e))
         return 2
-    except (sqlite3.Error, OSError) as e:
-        print(f"erro ao abrir um banco: {e}", file=sys.stderr)
+    except BancoInacessivel as e:
+        print(f"erro: {e}", file=sys.stderr)
         if args.stream_json:
-            _fim("erro_servidor", erro="erro ao abrir um banco")
+            _fim("erro_servidor", erro=str(e))
+        return 3
+    except (sqlite3.Error, OSError) as e:  # banco que abriu mas falhou depois (ex.: disco cheio ao gravar o log)
+        erro = f"erro de banco ou arquivo: {type(e).__name__}: {e}"
+        print(f"erro: {erro}", file=sys.stderr)
+        if args.stream_json:
+            _fim("erro_servidor", erro=erro)
         return 3
 
     if args.stream_json:

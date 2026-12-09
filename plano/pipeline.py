@@ -9,6 +9,7 @@ import json
 import os
 import re
 import socket
+import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -27,6 +28,14 @@ _QUANT = re.compile(r"^(Q\d\w*|IQ\d\w*|F16|BF16|F32)$", re.IGNORECASE)
 
 class EntradaInvalida(ValueError):
     """Entrada que não chega a ser uma geração: nada é gravado no log."""
+
+
+class BancoInacessivel(RuntimeError):
+    """Um dos SQLite não abriu. A mensagem diz qual banco e o caminho absoluto (sem dados da professora)."""
+
+    def __init__(self, qual: str, caminho: Path, causa: Exception):
+        self.qual, self.caminho = qual, Path(caminho).resolve()
+        super().__init__(f"banco {qual} inacessível em {self.caminho}: {causa}")
 
 
 @dataclass(frozen=True)
@@ -147,8 +156,14 @@ def gerar(entrada: Entrada, cfg: Config, ao_evento: Callable[[dict], None] | Non
     except OSError:
         pid = None
 
-    indice = Indice.desde_db(cfg.bncc_db)
-    con = logs.abrir(cfg.logs_db)
+    try:
+        indice = Indice.desde_db(cfg.bncc_db)
+    except (sqlite3.Error, OSError) as e:
+        raise BancoInacessivel("da BNCC", cfg.bncc_db, e) from e
+    try:
+        con = logs.abrir(cfg.logs_db)
+    except (sqlite3.Error, OSError) as e:
+        raise BancoInacessivel("de logs", cfg.logs_db, e) from e
     try:
         linha = {
             "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
