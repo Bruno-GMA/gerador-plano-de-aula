@@ -54,9 +54,9 @@ class Config:
     logs_db: Path
     k: int = 8
     llama_pid: int | None = None
-    proc_root: Path = Path("/proc")
-    build_info: Path = Path("/opt/llama.cpp/current/build-info.json")
-    bench_lock: Path = Path("/tmp/gerador-bench.lock")
+    proc_root: Path = field(default_factory=lambda: Path(os.environ.get("PROC_ROOT") or "/proc"))
+    build_info: Path = field(default_factory=lambda: Path(os.environ.get("BUILD_INFO") or "/opt/llama.cpp/current/build-info.json"))
+    bench_lock: Path = field(default_factory=lambda: Path(os.environ.get("BENCH_LOCK") or "/tmp/gerador-bench.lock"))
     app_dir: Path = RAIZ
     templates_dir: Path = TEMPLATES_DIR
     host: str | None = None  # no contêiner, o hostname da VPS (o do contêiner não identifica a máquina)
