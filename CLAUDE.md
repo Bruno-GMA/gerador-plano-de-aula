@@ -166,7 +166,7 @@ Há também relatos de que a cota gratuita foi reduzida ao longo de 2026.
 4. **Monitoramento:** alarme no OCI Monitoring para CPU/memória baixas + aviso por e-mail.
    Atenção também aos e-mails da Oracle de "idle instance".
 5. **Plano de recuperação:** toda a infraestrutura reproduzível (script de setup + instalação do Easypanel +
-   configuração do app documentada no README + `.env.example`).
+   configuração do app documentada em docs/OPERACAO.md + `.env.example`).
    Backup periódico do SQLite (logs e avaliações) **fora da VPS**.
    Recriar uma instância A1 pode falhar por "Out of capacity", então o backup dos dados é o que realmente importa.
 
