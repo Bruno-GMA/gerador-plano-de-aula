@@ -36,7 +36,7 @@ Código 1 (algum modelo falhou) ou 2 (swap ativo) aparece como `failed` em `syst
 
 ## Verificação na VPS
 
-Depois do setup do README (bootstrap com `setup-vps.sh`, `scripts/sync-code.sh` e build do llama.cpp):
+Depois do setup de docs/OPERACAO.md (bootstrap com `setup-vps.sh`, `scripts/sync-code.sh` e build do llama.cpp):
 (para reinstalar as unidades: `sudo bash /srv/gerador/app/scripts/setup-vps.sh`)
 
 
