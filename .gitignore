@@ -1,5 +1,6 @@
 .worktrees/
-.env
+.env*
+!.env.example
 models/
 __pycache__/
 *.pyc
@@ -10,3 +11,4 @@ __pycache__/
 data/
 backup/
 .impeccable/reference/
+results/
