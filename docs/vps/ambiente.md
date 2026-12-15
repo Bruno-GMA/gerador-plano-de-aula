@@ -6,7 +6,7 @@ Saídas reais coletadas na VPS em Thu Nov 26 14:18:38 UTC 2026 (comando no fim d
 
 - Região OCI: `sa-saopaulo-1` (metadados da instância, `http://169.254.169.254/opc/v2/instance/`)
 - Shape: `VM.Standard.A1.Flex`, 2 OCPU, 12 GB de RAM, 2 Gbps de rede
-- Hostname: `instance-20261119-1535`
+- Hostname: `<hostname-da-vps>`
 - Data e hora da coleta (UTC): `Thu Nov 26 14:18:38 UTC 2026`
 
 ## lscpu
@@ -48,7 +48,7 @@ BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
 PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
 UBUNTU_CODENAME=resolute
 LOGO=ubuntu-logo
-Linux instance-20261119-1535 7.0.0-1015-oracle #16-Ubuntu SMP PREEMPT Mon Oct 19 19:44:58 UTC 2026 aarch64 GNU/Linux
+Linux <hostname-da-vps> 7.0.0-1015-oracle #16-Ubuntu SMP PREEMPT Mon Oct 19 19:44:58 UTC 2026 aarch64 GNU/Linux
 ```
 
 ## Extensões da CPU (fecha a pendência §11 "Confirmar lscpu")
