@@ -10,6 +10,7 @@ Saída: 0 ok; 1 sem candidatas ou saída inválida; 2 entrada inválida; 3 servi
 """
 import argparse
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -53,7 +54,7 @@ def main(argv: list[str]) -> int:
     texto.add_argument("--texto", help="como a professora pensou a aula (sem nomes de alunos)")
     texto.add_argument("--texto-stdin", action="store_true", help="lê o texto do stdin (UTF-8), fora da linha de comando")
     p.add_argument("--stream-json", action="store_true", help="eventos NDJSON no stdout (modo da tela)")
-    p.add_argument("--url", default="http://127.0.0.1:8080")
+    p.add_argument("--url", default=os.environ.get("LLAMA_URL") or "http://127.0.0.1:8080", help="padrão: $LLAMA_URL")
     p.add_argument("--bncc-db", type=Path, default=Path("data/bncc.sqlite"))
     p.add_argument("--logs-db", type=Path, default=Path("data/logs.sqlite"))
     p.add_argument("-k", type=int, default=8)
